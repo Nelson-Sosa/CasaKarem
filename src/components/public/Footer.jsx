@@ -18,6 +18,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BRAND } from "../../config/brand";
 import BrandLogo from "../ui/BrandLogo";
+import { ParaguayFlag, ArgentinaFlag } from "../ui/CountryFlags";
 
 /* ── Iconos SVG oficiales ─────────────────────────────────────────── */
 
@@ -161,9 +162,24 @@ export default function Footer() {
                 onClick={handleNav("/catalogo")}
               />
 
-              <p className="mt-1.5 text-xs sm:text-sm text-gray-500 max-w-xs font-normal">
-                Tecnología, productos y soluciones para vos.
-              </p>
+              <div className="mt-2 flex flex-col items-center md:items-start gap-1.5 text-xs sm:text-sm max-w-xs">
+                <p className="font-medium text-gray-700 leading-snug">
+                  ✨ Tecnología que impacta. Fragancias que enamoran ✨
+                </p>
+                <p className="flex items-center gap-1.5 text-gray-500">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#E30613]" />
+                  <span>Encarnación, Paraguay</span>
+                  <ParaguayFlag className="h-[10px] w-[15px] rounded-[1.5px] ring-1 ring-black/15" />
+                </p>
+                <p className="flex items-center gap-1.5 text-gray-500">
+                  <Truck className="h-3.5 w-3.5 shrink-0 text-[#9C7428]" />
+                  <span>Envíos a Paraguay y Argentina</span>
+                  <span className="inline-flex items-center gap-1">
+                    <ArgentinaFlag className="h-[10px] w-[15px] rounded-[1.5px] ring-1 ring-black/15" />
+                    <ParaguayFlag className="h-[10px] w-[15px] rounded-[1.5px] ring-1 ring-black/15" />
+                  </span>
+                </p>
+              </div>
             </div>
             
             {/* Social Buttons */}
