@@ -9,8 +9,34 @@ import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/ErrorBoundary";
 import lazyWithRetry from "./utils/lazyWithRetry";
 import PublicLayout from "./components/public/PublicLayout";
+import MaintenancePage from "./components/public/MaintenancePage";
 import Catalog from "./pages/public/Catalog";
 import ProductPublicDetail from "./pages/public/ProductPublicDetail";
+
+// Cambiar a `false` cuando la tienda esté lista para todo el público
+const MODO_MANTENIMIENTO = true;
+const PREVIEW_STORAGE_KEY = "casakarem_preview";
+
+function hasPreviewAccess() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const previewParam = params.get("preview");
+
+    if (previewParam === "karem") {
+      localStorage.setItem(PREVIEW_STORAGE_KEY, "true");
+      return true;
+    }
+
+    if (previewParam === "off") {
+      localStorage.removeItem(PREVIEW_STORAGE_KEY);
+      return false;
+    }
+
+    return localStorage.getItem(PREVIEW_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 const AdminLayout = lazyWithRetry(() => import("./components/layout/AdminLayout"));
 const Login = lazyWithRetry(() => import("./pages/auth/Login"));
@@ -36,6 +62,14 @@ function PageLoader() {
 }
 
 function App() {
+  if (MODO_MANTENIMIENTO && !hasPreviewAccess()) {
+    return (
+      <ErrorBoundary>
+        <MaintenancePage />
+      </ErrorBoundary>
+    );
+  }
+
   return (
     <ErrorBoundary>
       <BrowserRouter>
