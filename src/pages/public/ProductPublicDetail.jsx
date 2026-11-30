@@ -14,7 +14,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { getActiveProductById } from "../../services/publicProductService";
-import { formatCurrency } from "../../utils/formatCurrency";
+import { useCurrency } from "../../context/CurrencyContext";
 import { getDetailImage, getThumbImage, getZoomImage } from "../../lib/cloudinary";
 import WhatsAppButton from "../../components/public/WhatsAppButton";
 import FavoriteButton from "../../components/public/FavoriteButton";
@@ -105,6 +105,7 @@ function ZoomLightbox({ images, initialIndex, onClose }) {
 export default function ProductPublicDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { formatPrice } = useCurrency();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -300,7 +301,7 @@ export default function ProductPublicDetail() {
             {/* Price */}
             {Number(product.salePrice) > 0 && (
               <p className="mt-1.5 text-xl font-bold text-gray-900 sm:text-2xl tracking-tight">
-                {formatCurrency(product.salePrice)}
+                {formatPrice(product.salePrice)}
               </p>
             )}
 
@@ -383,7 +384,7 @@ export default function ProductPublicDetail() {
                 )}
                 <WhatsAppButton
                   productName={product.name}
-                  productPrice={Number(product.salePrice) > 0 ? formatCurrency(product.salePrice) : null}
+                  productPrice={Number(product.salePrice) > 0 ? formatPrice(product.salePrice) : null}
                   variant="inline"
                   className="w-full"
                 />
@@ -396,7 +397,7 @@ export default function ProductPublicDetail() {
                 )}
                 <WhatsAppButton
                   productName={product.name}
-                  productPrice={Number(product.salePrice) > 0 ? formatCurrency(product.salePrice) : null}
+                  productPrice={Number(product.salePrice) > 0 ? formatPrice(product.salePrice) : null}
                   variant="inline"
                   className="flex-1"
                 />

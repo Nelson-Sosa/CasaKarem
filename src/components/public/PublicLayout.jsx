@@ -10,6 +10,7 @@ import WhatsappFloat from "./WhatsappFloat";
 import CategoryNavigation from "./catalog/CategoryNavigation";
 import MobileMenuDrawer from "./catalog/MobileMenuDrawer";
 import BrandLogo from "../ui/BrandLogo";
+import CurrencySelector from "./CurrencySelector";
 import { BrazilFlag, ParaguayFlag, ArgentinaFlag, USFlag } from "../ui/CountryFlags";
 import Footer from "./Footer";
 
@@ -127,6 +128,8 @@ export default function PublicLayout() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <CurrencySelector />
+
             <Link 
               to="/catalogo/favoritos"
               className={`relative flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer ${isWishlistRoute ? 'bg-red-50 text-danger ring-1 ring-danger/20' : 'bg-gray-50 text-gray-600 hover:bg-red-50 hover:text-danger'}`}

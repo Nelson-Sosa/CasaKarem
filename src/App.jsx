@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { CurrencyProvider } from "./context/CurrencyContext";
 import AdminRoute from "./routes/AdminRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -49,6 +50,7 @@ const Categories = lazyWithRetry(() => import("./pages/admin/Categories"));
 const Clients = lazyWithRetry(() => import("./pages/admin/Clients"));
 const ClientDetail = lazyWithRetry(() => import("./pages/admin/ClientDetail"));
 const Pedidos = lazyWithRetry(() => import("./pages/admin/Pedidos"));
+const CurrencySettings = lazyWithRetry(() => import("./pages/admin/CurrencySettings"));
 const CartPublic = lazyWithRetry(() => import("./pages/public/CartPublic"));
 const Wishlist = lazyWithRetry(() => import("./pages/public/Wishlist"));
 const NotFound = lazyWithRetry(() => import("./pages/public/NotFound"));
@@ -75,8 +77,9 @@ function App() {
       <BrowserRouter>
         <ScrollToTop />
         <AuthProvider>
-          <WishlistProvider>
-            <CartProvider>
+          <CurrencyProvider>
+            <WishlistProvider>
+              <CartProvider>
               <Toaster position="top-right" />
               <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -102,6 +105,7 @@ function App() {
               <Route path="clientes" element={<Clients />} />
               <Route path="clientes/:id" element={<ClientDetail />} />
               <Route path="pedidos" element={<Pedidos />} />
+              <Route path="cotizaciones" element={<CurrencySettings />} />
             </Route>
 
             <Route path="/catalogo" element={<PublicLayout />}>
@@ -120,9 +124,10 @@ function App() {
             </Route>
           </Routes>
             </Suspense>
-          </CartProvider>
-        </WishlistProvider>
-      </AuthProvider>
+              </CartProvider>
+            </WishlistProvider>
+          </CurrencyProvider>
+        </AuthProvider>
     </BrowserRouter>
     </ErrorBoundary>
   );

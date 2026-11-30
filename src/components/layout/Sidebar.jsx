@@ -10,6 +10,7 @@ import {
   ChevronRight,
   X,
   ClipboardList,
+  Coins,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
@@ -20,6 +21,7 @@ const mainNav = [
   { name: "Clientes", href: "/admin/clientes", icon: Users },
   { name: "Productos", href: "/admin/productos", icon: Package },
   { name: "Categorías", href: "/admin/categorias", icon: Tags },
+  { name: "Cotización de Monedas", href: "/admin/cotizaciones", icon: Coins },
 ];
 
 

@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import ProductImage from "../ui/ProductImage";
-import { formatCurrency } from "../../utils/formatCurrency";
+import { useCurrency } from "../../context/CurrencyContext";
 import AddToCartButton from "./AddToCartButton";
 import QuickViewButton from "./QuickViewButton";
 import FavoriteButton from "./FavoriteButton";
 
 function ProductCardBase({ product }) {
   const navigate = useNavigate();
+  const { formatPrice } = useCurrency();
   const image =
     Array.isArray(product.images) && product.images.length > 0
       ? product.images[0]
@@ -95,15 +96,15 @@ function ProductCardBase({ product }) {
             hasDiscount ? (
               <div className="mb-2.5">
                 <p className="text-xs text-gray-500 line-through">
-                  {formatCurrency(product.salePrice)}
+                  {formatPrice(product.salePrice)}
                 </p>
                 <p className="text-base font-bold text-[#E30613]">
-                  {formatCurrency(displayPrice)}
+                  {formatPrice(displayPrice)}
                 </p>
               </div>
             ) : (
               <p className="mb-2.5 text-base font-bold text-gray-900">
-                {formatCurrency(displayPrice)}
+                {formatPrice(displayPrice)}
               </p>
             )
           )}

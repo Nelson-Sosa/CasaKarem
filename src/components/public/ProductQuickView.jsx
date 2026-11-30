@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { X, Minus, Plus, ShoppingCart, Check } from "lucide-react";
 import { motion } from "framer-motion";
 import ProductImage from "../ui/ProductImage";
-import { formatCurrency } from "../../utils/formatCurrency";
+import { useCurrency } from "../../context/CurrencyContext";
 import { useCart } from "../../context/CartContext";
 import FavoriteButton from "./FavoriteButton";
 import BottomSheet from "../ui/BottomSheet";
@@ -11,6 +11,7 @@ import BottomSheet from "../ui/BottomSheet";
 export default function ProductQuickView({ product, onClose }) {
   const navigate = useNavigate();
   const { addToCart, isInCart } = useCart();
+  const { formatPrice } = useCurrency();
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -109,7 +110,7 @@ export default function ProductQuickView({ product, onClose }) {
 
         {Number(product.salePrice) > 0 && (
           <div className="text-2xl font-bold text-gray-900 mb-4">
-            {formatCurrency(product.salePrice)}
+            {formatPrice(product.salePrice)}
           </div>
         )}
 

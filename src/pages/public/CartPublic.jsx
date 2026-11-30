@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import { useCurrency } from "../../context/CurrencyContext";
 import { formatCurrency } from "../../utils/formatCurrency";
 import ProductImage from "../../components/ui/ProductImage";
 import { getWhatsappNumber } from "../../services/settingsService";
@@ -17,6 +18,7 @@ import { createPublicWhatsAppPedido } from "../../services/pedidoService";
 
 export default function CartPublic() {
   const { cartItems, updateQuantity, removeFromCart, cartTotal, clearCart } = useCart();
+  const { formatPrice } = useCurrency();
   const [waPhone, setWaPhone] = useState("");
   // Estados del flujo de finalización
   const [submitting, setSubmitting] = useState(false);
@@ -222,7 +224,7 @@ export default function CartPublic() {
                     </div>
                     {unitPrice > 0 ? (
                       <p className="shrink-0 text-sm font-bold text-gray-900 sm:text-base">
-                        {formatCurrency(unitPrice)}
+                        {formatPrice(unitPrice)}
                       </p>
                     ) : (
                       <span className="shrink-0 rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-xs font-medium text-amber-700">
@@ -270,7 +272,7 @@ export default function CartPublic() {
                         <p className="text-sm text-gray-500">
                           Subtotal:{" "}
                           <span className="font-bold text-gray-900">
-                            {formatCurrency(subtotal)}
+                            {formatPrice(subtotal)}
                           </span>
                         </p>
                       )}
@@ -304,12 +306,12 @@ export default function CartPublic() {
               <div className="flex items-center justify-between">
                 <span>Subtotal</span>
                 <span className="font-semibold text-gray-900">
-                  {cartTotal > 0 ? formatCurrency(cartTotal) : "A consultar"}
+                  {cartTotal > 0 ? formatPrice(cartTotal) : "A consultar"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Descuento</span>
-                <span className="font-semibold text-gray-900">Gs. 0</span>
+                <span className="font-semibold text-gray-900">{formatPrice(0)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Envío</span>
@@ -321,10 +323,14 @@ export default function CartPublic() {
               <div className="flex items-center justify-between text-base">
                 <span className="font-bold text-gray-900">Total</span>
                 <span className="text-xl font-extrabold text-primary">
-                  {cartTotal > 0 ? formatCurrency(cartTotal) : "A consultar"}
+                  {cartTotal > 0 ? formatPrice(cartTotal) : "A consultar"}
                 </span>
               </div>
             </div>
+
+            <p className="mt-3 text-[11px] leading-relaxed text-gray-500">
+              Precios referenciales según cotización del día. El cobro final se procesa en Guaraníes (Gs.).
+            </p>
 
             {/* Error de registro */}
             {submitError && (
