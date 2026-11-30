@@ -10,7 +10,7 @@ import WhatsappFloat from "./WhatsappFloat";
 import CategoryNavigation from "./catalog/CategoryNavigation";
 import MobileMenuDrawer from "./catalog/MobileMenuDrawer";
 import BrandLogo from "../ui/BrandLogo";
-import { BrazilFlag, ParaguayFlag, ArgentinaFlag, USFlag, EUFlag } from "../ui/CountryFlags";
+import { BrazilFlag, ParaguayFlag, ArgentinaFlag, USFlag } from "../ui/CountryFlags";
 import Footer from "./Footer";
 
 export default function PublicLayout() {
@@ -286,14 +286,14 @@ export default function PublicLayout() {
               { Flag: ParaguayFlag,  label: "₲",   title: "Guaraní paraguayo" },
               { Flag: ArgentinaFlag, label: "$",   title: "Peso argentino" },
               { Flag: USFlag,        label: "USD", title: "Dólar estadounidense" },
-              { Flag: EUFlag,        label: "EUR", title: "Euro" },
+              { Flag: null,          label: "EUR", title: "Euro" },
             ].map(({ Flag, label, title }) => (
               <span
                 key={label}
                 title={title}
                 className="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full bg-white border border-[#E5E7EB] px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold text-[#1F2937] select-none shadow-sm"
               >
-                <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />
+                {Flag && <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />}
                 <span>{label}</span>
               </span>
             ))}
