@@ -323,36 +323,39 @@ export default function ProductPublicDetail() {
             </div>
 
             {/* Bloque de financiación 12 cuotas sin intereses (siempre en PYG) */}
-            {Number(product.salePrice) > 0 && (
-              <div className="mt-3 rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5">
-                <p className="text-xs sm:text-sm font-semibold text-gray-800 leading-snug">
-                  Hasta 12 cuotas sin intereses de{" "}
-                  <span className="font-bold text-[#153E7E]">
-                    Gs. {Math.round(Number(product.salePrice) / 12).toLocaleString("es-PY")}
-                  </span>
-                </p>
+            <div className="mt-3 rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5">
+              <p className="text-xs sm:text-sm font-semibold text-gray-800 leading-snug">
+                Hasta 12 cuotas sin intereses
+                {Number(product.salePrice) > 0 && (
+                  <>
+                    {" de "}
+                    <span className="font-bold text-[#153E7E]">
+                      Gs. {Math.round(Number(product.salePrice) / 12).toLocaleString("es-PY")}
+                    </span>
+                  </>
+                )}
+              </p>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-                  <div className="flex h-8 items-center shrink-0">
-                    <BancoContinentalLogo />
-                  </div>
-                  <ContimarketBadge />
+              <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+                <div className="flex h-8 items-center shrink-0">
+                  <BancoContinentalLogo />
                 </div>
-
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] sm:text-xs text-gray-600 leading-snug">
-                    Exclusivo con tarjetas de crédito Continental vía Contimarket
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setTermsOpen(true)}
-                    className="shrink-0 text-[11px] sm:text-xs font-semibold text-[#153E7E] underline underline-offset-2 hover:text-[#0f2c5c] cursor-pointer"
-                  >
-                    Ver condiciones
-                  </button>
-                </div>
+                <ContimarketBadge />
               </div>
-            )}
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] sm:text-xs text-gray-600 leading-snug">
+                  Exclusivo con tarjetas de crédito Continental vía Contimarket
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setTermsOpen(true)}
+                  className="shrink-0 text-[11px] sm:text-xs font-semibold text-[#153E7E] underline underline-offset-2 hover:text-[#0f2c5c] cursor-pointer"
+                >
+                  Ver condiciones
+                </button>
+              </div>
+            </div>
 
             <div className="my-3.5 border-t border-gray-100" />
 
