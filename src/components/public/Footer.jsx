@@ -164,7 +164,7 @@ export default function Footer() {
 
               <div className="mt-2 flex flex-col items-center md:items-start gap-1.5 text-xs sm:text-sm max-w-xs">
                 <p className="font-medium text-gray-700 leading-snug">
-                  ✨ Tecnología que impacta. Fragancias que enamoran ✨
+                  Tecnología que impacta. Fragancias que enamoran
                 </p>
                 <p className="flex items-center gap-1.5 text-gray-500">
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-[#E30613]" />

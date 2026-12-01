@@ -1,5 +1,5 @@
 import { useEffect, useId } from "react";
-import { X, CreditCard, Sparkles, ShieldAlert } from "lucide-react";
+import { X, CreditCard, ShieldAlert } from "lucide-react";
 
 export function BancoContinentalLogo({ className = "h-full w-auto" }) {
   const clipId = useId();
@@ -158,9 +158,8 @@ export default function ContimarketTermsModal({ open, onClose }) {
 
           {/* Sección 2 */}
           <section className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
-            <h3 className="mb-2.5 flex items-center gap-2 text-sm sm:text-base font-bold text-emerald-800">
-              <Sparkles className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span>Días especiales Contimarket 25% de reintegro</span>
+            <h3 className="mb-2.5 text-sm sm:text-base font-bold text-emerald-800">
+              Días especiales Contimarket 25% de reintegro
             </h3>
             <ul className="space-y-1.5 pl-4 list-disc marker:text-emerald-600">
               <li>
