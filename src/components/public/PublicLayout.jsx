@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, Suspense } from "react";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { useAuth } from "../../context/AuthContext";
+import { useCurrency } from "../../context/CurrencyContext";
 import { useCategories } from "../../hooks/useCategories";
 import WhatsappFloat from "./WhatsappFloat";
 import CategoryNavigation from "./catalog/CategoryNavigation";
@@ -21,6 +22,7 @@ export default function PublicLayout() {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { user, logout } = useAuth();
+  const { currency, setCurrency } = useCurrency();
   const { categories, categoriesGrouped } = useCategories();
   
   const [searchValue, setSearchValue] = useState(searchParams.get("q") || "");
@@ -128,7 +130,9 @@ export default function PublicLayout() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <CurrencySelector />
+            <div className="hidden lg:block">
+              <CurrencySelector />
+            </div>
 
             <Link 
               to="/catalogo/favoritos"
@@ -285,20 +289,30 @@ export default function PublicLayout() {
           <div className="flex items-center gap-1 sm:gap-2 flex-nowrap sm:flex-wrap justify-center max-w-full overflow-x-auto hide-scrollbar">
             <span className="text-[10px] sm:text-xs text-[#6B7280] font-medium shrink-0">Aceptamos:</span>
             {[
-              { Flag: BrazilFlag,    label: "R$",  title: "Real brasileño" },
-              { Flag: ParaguayFlag,  label: "₲",   title: "Guaraní paraguayo" },
-              { Flag: ArgentinaFlag, label: "$",   title: "Peso argentino" },
-              { Flag: USFlag,        label: "USD", title: "Dólar estadounidense" },
-            ].map(({ Flag, label, title }) => (
-              <span
-                key={label}
-                title={title}
-                className="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full bg-white border border-[#E5E7EB] px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold text-[#1F2937] select-none shadow-sm"
-              >
-                <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />
-                <span>{label}</span>
-              </span>
-            ))}
+              { code: "BRL", Flag: BrazilFlag,    label: "R$",  title: "Real brasileño" },
+              { code: "PYG", Flag: ParaguayFlag,  label: "₲",   title: "Guaraní paraguayo" },
+              { code: "ARS", Flag: ArgentinaFlag, label: "$",   title: "Peso argentino" },
+              { code: "USD", Flag: USFlag,        label: "USD", title: "Dólar estadounidense" },
+            ].map(({ code, Flag, label, title }) => {
+              const isSelected = currency === code;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  title={title}
+                  onClick={() => setCurrency(code)}
+                  aria-pressed={isSelected}
+                  className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold select-none shadow-sm transition-colors cursor-pointer lg:cursor-default ${
+                    isSelected
+                      ? "border-[#E30613] bg-red-50 text-[#E30613] ring-1 ring-[#E30613]/25 lg:border-[#E5E7EB] lg:bg-white lg:text-[#1F2937] lg:ring-0"
+                      : "bg-white border-[#E5E7EB] text-[#1F2937] max-lg:hover:border-gray-300"
+                  }`}
+                >
+                  <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
