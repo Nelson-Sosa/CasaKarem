@@ -11,6 +11,10 @@ const BANNERS = [
     objectPositionClass: "object-center",
     hasButton: true,
     category: "Perfumes",
+    buttonText: "Comprar Ahora",
+    buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:top-[61%]",
+    buttonClass:
+      "rounded-lg bg-[#E30613] px-2.5 py-1 md:px-8 md:py-3.5 lg:px-9 text-[9px] md:text-base font-bold uppercase tracking-wider text-white shadow-2xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
   {
     id: 2,
@@ -18,7 +22,13 @@ const BANNERS = [
     alt: "Electrónica y Tecnología",
     objectPositionClass: "object-center md:object-[center_42%]",
     fitClass: "object-contain md:object-cover bg-[#E2E4E3]",
-    hasButton: false,
+    hasButton: true,
+    category: null,
+    clickNavigatesToCategory: true,
+    buttonText: "COMPRAR AHORA",
+    buttonWrapperClass: "left-[24%] -translate-x-1/2 top-[53%] md:left-[24%] md:top-[55%]",
+    buttonClass:
+      "whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 sm:px-5 sm:py-2 md:px-7 md:py-3 text-[11px] sm:text-xs md:text-base font-bold uppercase tracking-wide text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
 ];
 
@@ -36,8 +46,12 @@ export default function CatalogHero() {
 
   const handleCategoryClick = (category, e) => {
     e.stopPropagation();
-    // Actualizar URL con la categoría
-    searchParams.set("category", category);
+    // Actualizar URL con la categoría o limpiar filtro para mostrar todo el catálogo
+    if (category) {
+      searchParams.set("category", category);
+    } else {
+      searchParams.delete("category");
+    }
     setSearchParams(searchParams);
     // Scroll al catálogo
     setTimeout(() => {
@@ -81,7 +95,11 @@ export default function CatalogHero() {
 
   return (
     <div
-      onClick={handleScrollToCatalog}
+      onClick={(e) =>
+        currentBanner.clickNavigatesToCategory
+          ? handleCategoryClick(currentBanner.category, e)
+          : handleScrollToCatalog()
+      }
       className="group relative flex w-full aspect-[16/9] md:aspect-auto md:h-[450px] lg:h-[550px] xl:h-[600px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border"
     >
       {/* Banners con AnimatePresence para transiciones suaves */}
@@ -105,20 +123,20 @@ export default function CatalogHero() {
       {/* Overlay sutil */}
       <div className="absolute inset-0 bg-black/5 transition-colors duration-300 group-hover:bg-transparent" />
 
-      {/* Botón "COMPRAR AHORA" ROJO - Móvil optimizado / Desktop perfecto y centrado */}
+      {/* Botón "COMPRAR AHORA" ROJO */}
       {currentBanner.hasButton && (
         <div className="absolute inset-0 z-10 pointer-events-none">
-          <div 
-            className="absolute pointer-events-auto left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:top-[61%]"
-          >
+          <div className={`absolute pointer-events-auto ${currentBanner.buttonWrapperClass}`}>
             <motion.button
+              key={`btn-${currentBanner.id}`}
+              type="button"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.5, ease: "easeOut" }}
+              transition={{ delay: 0.35, duration: 0.45, ease: "easeOut" }}
               onClick={(e) => handleCategoryClick(currentBanner.category, e)}
-              className="rounded-lg bg-[#E30613] px-2.5 py-1 md:px-8 md:py-3.5 lg:px-9 text-[9px] md:text-base font-bold uppercase tracking-wider text-white shadow-2xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98]"
+              className={currentBanner.buttonClass}
             >
-              Comprar Ahora
+              {currentBanner.buttonText}
             </motion.button>
           </div>
         </div>
