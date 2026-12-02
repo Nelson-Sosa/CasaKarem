@@ -41,7 +41,7 @@ export default function CartPublic() {
   const montoIvaUSD = cartTotalUSD > 0 ? cartTotalUSD - subtotalSinIvaUSD : 0;
 
   const formatSummaryAmount = (pygVal, usdVal) =>
-    currency === "USD" ? formatProductPrice(usdVal, "USD", "USD") : formatPrice(pygVal);
+    currency === "PYG" ? formatPrice(pygVal) : formatProductPrice(usdVal, "USD", currency);
 
   useEffect(() => {
     getWhatsappNumber().then((num) => setWaPhone(num || ""));

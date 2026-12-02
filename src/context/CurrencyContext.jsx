@@ -74,16 +74,16 @@ export function CurrencyProvider({ children }) {
 
       const target = overrideCurrency || currency;
       const usdRate = Number(rates?.USD) || DEFAULT_EXCHANGE_RATES.USD;
+      const usdVal = sourceCurrency === "USD" ? num : usdRate > 0 ? num / usdRate : 0;
 
       if (target === "USD") {
-        const usdVal = sourceCurrency === "USD" ? num : usdRate > 0 ? num / usdRate : 0;
         return `US$ ${usdVal.toLocaleString("es-PY", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         })}`;
       }
 
-      const pygVal = sourceCurrency === "USD" ? Math.round(num * usdRate) : num;
+      const pygVal = sourceCurrency === "PYG" ? num : Math.round(usdVal * usdRate);
 
       if (target === "PYG") {
         return `Gs. ${Math.round(pygVal).toLocaleString("es-PY")}`;
@@ -94,7 +94,7 @@ export function CurrencyProvider({ children }) {
         return `Gs. ${Math.round(pygVal).toLocaleString("es-PY")}`;
       }
 
-      const converted = pygVal / rate;
+      const converted = usdVal * rate;
 
       if (target === "BRL") {
         return `R$ ${converted.toLocaleString("es-PY", {

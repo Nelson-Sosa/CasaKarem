@@ -3,25 +3,25 @@ import { Coins, Save, RefreshCw, Info, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { getExchangeRates, updateExchangeRates, DEFAULT_EXCHANGE_RATES } from "../../services/settingsService";
 import { useCurrency } from "../../context/CurrencyContext";
-import { USFlag, ArgentinaFlag, BrazilFlag } from "../../components/ui/CountryFlags";
+import { ParaguayFlag, ArgentinaFlag, BrazilFlag } from "../../components/ui/CountryFlags";
 
 const CURRENCY_FIELDS = [
   {
     key: "USD",
-    label: "Dólar (USD) en Guaraníes",
-    short: "US$",
-    Flag: USFlag,
+    label: "1 Dólar (USD) en Guaraníes",
+    prefix: "Gs.",
+    Flag: ParaguayFlag,
   },
   {
     key: "ARS",
-    label: "Peso Argentino (ARS) en Guaraníes",
-    short: "ARS",
+    label: "1 Dólar (USD) en Pesos Argentinos",
+    prefix: "ARS",
     Flag: ArgentinaFlag,
   },
   {
     key: "BRL",
-    label: "Real Brasileño (BRL) en Guaraníes",
-    short: "R$",
+    label: "1 Dólar (USD) en Reales Brasileños",
+    prefix: "R$",
     Flag: BrazilFlag,
   },
 ];
@@ -90,10 +90,10 @@ export default function CurrencySettings() {
     }
   }
 
-  const samplePYG = 150000;
-  const previewUSD = Number(rates.USD) > 0 ? samplePYG / Number(rates.USD) : 0;
-  const previewARS = Number(rates.ARS) > 0 ? Math.round(samplePYG / Number(rates.ARS)) : 0;
-  const previewBRL = Number(rates.BRL) > 0 ? samplePYG / Number(rates.BRL) : 0;
+  const sampleUSD = 100;
+  const previewPYG = Number(rates.USD) > 0 ? Math.round(sampleUSD * Number(rates.USD)) : 0;
+  const previewARS = Number(rates.ARS) > 0 ? Math.round(sampleUSD * Number(rates.ARS)) : 0;
+  const previewBRL = Number(rates.BRL) > 0 ? sampleUSD * Number(rates.BRL) : 0;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -107,7 +107,7 @@ export default function CurrencySettings() {
             Cotización de Monedas
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Define manualmente el valor en Guaraníes (PYG) de cada moneda extranjera para la tienda online.
+            Define el valor equivalente de 1 Dólar estadounidense (USD) en Guaraníes, Pesos Argentinos y Reales Brasileños.
           </p>
         </div>
       </div>
@@ -116,8 +116,8 @@ export default function CurrencySettings() {
       <div className="flex items-start gap-3 rounded-xl border border-[#B88B35]/30 bg-[#FCF9F2] p-4 text-sm text-[#6E4F15]">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8F6820]" />
         <p>
-          Todos los productos del catálogo se cargan y guardan exclusivamente en <strong>Guaraníes (PYG)</strong>.
-          Cuando un cliente selecciona otra moneda en la tienda, el precio mostrado se calcula dividiendo el precio base en PYG por la tasa configurada aquí.
+          Todos los productos del catálogo se cargan en <strong>Dólares (USD)</strong>.
+          Cuando un cliente selecciona otra moneda en la tienda, el precio mostrado se calcula multiplicando el precio en USD por la cotización configurada aquí.
         </p>
       </div>
 
@@ -131,7 +131,7 @@ export default function CurrencySettings() {
         ) : (
           <>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {CURRENCY_FIELDS.map(({ key, label, Flag }) => (
+              {CURRENCY_FIELDS.map(({ key, label, prefix, Flag }) => (
                 <div
                   key={key}
                   className="flex flex-col rounded-xl border border-gray-200 bg-gray-50/50 p-4 transition-colors focus-within:border-[#B88B35] focus-within:bg-white"
@@ -145,7 +145,7 @@ export default function CurrencySettings() {
 
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
-                      Gs.
+                      {prefix}
                     </span>
                     <input
                       id={`rate-${key}`}
@@ -155,7 +155,7 @@ export default function CurrencySettings() {
                       required
                       value={rates[key]}
                       onChange={(e) => handleChange(key, e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-3 text-base font-bold text-gray-900 outline-none transition-all focus:border-[#B88B35] focus:ring-2 focus:ring-[#B88B35]/20"
+                      className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-11 pr-3 text-base font-bold text-gray-900 outline-none transition-all focus:border-[#B88B35] focus:ring-2 focus:ring-[#B88B35]/20"
                       placeholder="0"
                     />
                   </div>
@@ -167,14 +167,14 @@ export default function CurrencySettings() {
             <div className="mt-6 rounded-xl border border-gray-100 bg-gray-50 p-4">
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
                 <RefreshCw className="h-3.5 w-3.5" />
-                Ejemplo de conversión para un producto de Gs. 150.000
+                Ejemplo de conversión para un producto de US$ 100,00
               </div>
               <div className="flex flex-wrap gap-3 text-sm">
                 <span className="rounded-lg bg-white px-3 py-1.5 font-semibold text-gray-800 ring-1 ring-gray-200">
-                  PYG: Gs. 150.000
+                  USD: US$ 100,00
                 </span>
                 <span className="rounded-lg bg-white px-3 py-1.5 font-semibold text-gray-800 ring-1 ring-gray-200">
-                  USD: US$ {previewUSD.toLocaleString("es-PY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  PYG: Gs. {previewPYG.toLocaleString("es-PY")}
                 </span>
                 <span className="rounded-lg bg-white px-3 py-1.5 font-semibold text-gray-800 ring-1 ring-gray-200">
                   BRL: R$ {previewBRL.toLocaleString("es-PY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

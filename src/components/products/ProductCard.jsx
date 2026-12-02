@@ -46,14 +46,9 @@ export default function ProductCard({ product, onEdit, onToggleStatus, onDelete,
           <p className="mt-0.5 truncate text-xs text-gray-500">{product.categoryName}</p>
           <div className="mt-2 flex items-center gap-3">
             {Number(product.salePrice) > 0 ? (
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-gray-800">
-                  {formatProductPrice(product.salePrice, "USD", "USD")}
-                </span>
-                <span className="text-[10px] text-gray-500">
-                  ≈ {formatProductPrice(product.salePrice, "USD", "PYG")}
-                </span>
-              </div>
+              <span className="text-sm font-semibold text-gray-800 whitespace-nowrap">
+                {formatProductPrice(product.salePrice, "USD", "USD")}
+              </span>
             ) : (
               <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200/80 px-2 py-0.5 text-[11px] font-medium text-amber-700">
                 Sin precio

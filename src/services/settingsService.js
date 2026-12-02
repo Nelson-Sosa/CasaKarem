@@ -8,9 +8,10 @@ const BUSINESS_DOC = "business";
 const CACHE_KEY_SETTINGS = "business_settings";
 
 export const DEFAULT_EXCHANGE_RATES = {
-  USD: 7800,
-  ARS: 7,
-  BRL: 1350,
+  USD: 6400,
+  ARS: 1200,
+  BRL: 5.8,
+  rateMode: "fromUSD",
 };
 
 export async function getBusinessSettings() {
@@ -21,13 +22,20 @@ export async function getBusinessSettings() {
     const snap = await getDoc(doc(db, SETTINGS_DOC, BUSINESS_DOC));
     if (snap.exists()) {
       const data = snap.data();
+      const rawRates = data.exchangeRates || {};
+      const isFromUSD = rawRates.rateMode === "fromUSD";
       const merged = {
         ...data,
         whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || data.whatsappNumber || "+595987158146",
-        exchangeRates: {
-          ...DEFAULT_EXCHANGE_RATES,
-          ...(data.exchangeRates || {}),
-        },
+        exchangeRates: isFromUSD
+          ? {
+              ...DEFAULT_EXCHANGE_RATES,
+              ...rawRates,
+            }
+          : {
+              ...DEFAULT_EXCHANGE_RATES,
+              USD: Number(rawRates.USD) > 0 ? Number(rawRates.USD) : DEFAULT_EXCHANGE_RATES.USD,
+            },
       };
       setCache(CACHE_KEY_SETTINGS, merged);
       return merged;
@@ -59,6 +67,7 @@ export async function updateExchangeRates(rates) {
     USD: Number(rates.USD) || DEFAULT_EXCHANGE_RATES.USD,
     ARS: Number(rates.ARS) || DEFAULT_EXCHANGE_RATES.ARS,
     BRL: Number(rates.BRL) || DEFAULT_EXCHANGE_RATES.BRL,
+    rateMode: "fromUSD",
   };
 
   await setDoc(

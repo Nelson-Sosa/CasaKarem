@@ -69,16 +69,11 @@ export default function ProductTable({ products, onEdit, onToggleStatus, onDelet
                 <td className="px-4 py-3.5">
                   <span className="truncate text-gray-600">{prod.categoryName}</span>
                 </td>
-                <td className="px-4 py-3.5 font-medium text-gray-800">
+                <td className="px-4 py-3.5 font-medium text-gray-800 whitespace-nowrap">
                   {Number(prod.salePrice) > 0 ? (
-                    <div>
-                      <span className="font-semibold text-gray-900">
-                        {formatProductPrice(prod.salePrice, "USD", "USD")}
-                      </span>
-                      <p className="text-[11px] font-normal text-gray-500">
-                        ≈ {formatProductPrice(prod.salePrice, "USD", "PYG")}
-                      </p>
-                    </div>
+                    <span className="font-semibold text-gray-900">
+                      {formatProductPrice(prod.salePrice, "USD", "USD")}
+                    </span>
                   ) : (
                     <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-xs font-medium text-amber-700">
                       Sin precio
