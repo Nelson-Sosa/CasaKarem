@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, ShieldBan } from "lucide-react";
+import { Plus, ShieldBan, ChevronLeft, ChevronRight } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { useAuth } from "../../context/AuthContext";
@@ -24,6 +24,8 @@ import {
   EmptyProducts,
 } from "../../components/products";
 
+const PRODUCTS_PER_PAGE = 30;
+
 export default function Products() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -46,6 +48,9 @@ export default function Products() {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const listTopRef = useRef(null);
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => {});
@@ -83,6 +88,52 @@ export default function Products() {
 
     return result;
   }, [products, search, filters]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PRODUCTS_PER_PAGE;
+  const endIndex = startIndex + PRODUCTS_PER_PAGE;
+  const paginatedProducts = useMemo(
+    () => filtered.slice(startIndex, endIndex),
+    [filtered, startIndex, endIndex]
+  );
+
+  function handleSearchChange(value) {
+    setSearch(value);
+    setCurrentPage(1);
+  }
+
+  function handleFiltersChange(nextFilters) {
+    setFilters(nextFilters);
+    setCurrentPage(1);
+  }
+
+  function handlePageChange(page) {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+    requestAnimationFrame(() => {
+      listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function getPageNumbers() {
+    const pages = [];
+    const maxPagesToShow = 5;
+
+    if (totalPages <= maxPagesToShow) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else if (safePage <= 3) {
+      pages.push(1, 2, 3, 4, "...", totalPages);
+    } else if (safePage >= totalPages - 2) {
+      pages.push(1, "...", totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+    } else {
+      pages.push(1, "...", safePage - 1, safePage, safePage + 1, "...", totalPages);
+    }
+
+    return pages;
+  }
 
   function openCreateModal() {
     setEditingProduct(null);
@@ -236,17 +287,17 @@ export default function Products() {
           <EmptyProducts onCreate={openCreateModal} />
         ) : (
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div ref={listTopRef} className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between scroll-mt-4">
               <div className="w-full sm:max-w-xs">
                 <ProductSearch
                   value={search}
-                  onChange={setSearch}
+                  onChange={handleSearchChange}
                   placeholder="Buscar por nombre o SKU..."
                 />
               </div>
               <ProductFilters
                 filters={filters}
-                onChange={setFilters}
+                onChange={handleFiltersChange}
                 categories={categories}
               />
             </div>
@@ -263,7 +314,7 @@ export default function Products() {
               <>
                 <div className="sm:hidden">
                   <div className="grid gap-4">
-                    {filtered.map((prod) => (
+                    {paginatedProducts.map((prod) => (
                       <ProductCard
                         key={prod.id}
                         product={prod}
@@ -278,12 +329,80 @@ export default function Products() {
 
                 <div className="hidden sm:block">
                   <ProductTable
-                    products={filtered}
+                    products={paginatedProducts}
                     onViewDetail={handleViewDetail}
                     onEdit={openEditModal}
                     onToggleStatus={handleToggleStatus}
                     onDelete={confirmDelete}
                   />
+                </div>
+
+                {/* Resumen y Paginación (30 productos por página) */}
+                <div className="flex flex-col items-center justify-between gap-4 pt-2 sm:flex-row">
+                  <p className="text-sm text-gray-600">
+                    Mostrando{" "}
+                    <span className="font-semibold text-gray-900">{startIndex + 1}</span> a{" "}
+                    <span className="font-semibold text-gray-900">
+                      {Math.min(endIndex, filtered.length)}
+                    </span>{" "}
+                    de <span className="font-semibold text-gray-900">{filtered.length}</span>{" "}
+                    productos
+                  </p>
+
+                  {totalPages > 1 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handlePageChange(safePage - 1)}
+                        disabled={safePage === 1}
+                        className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-all hover:border-[#B88B35]/60 hover:bg-[#FCF9F2] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:bg-white cursor-pointer"
+                        aria-label="Página anterior"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                        <span className="hidden sm:inline">Anterior</span>
+                      </button>
+
+                      <div className="flex items-center gap-1">
+                        {getPageNumbers().map((page, index) => {
+                          if (page === "...") {
+                            return (
+                              <span key={`ellipsis-${index}`} className="px-2 text-gray-400">
+                                ...
+                              </span>
+                            );
+                          }
+
+                          return (
+                            <button
+                              key={page}
+                              type="button"
+                              onClick={() => handlePageChange(page)}
+                              className={`min-w-[38px] rounded-lg px-3 py-2 text-sm font-medium transition-all cursor-pointer ${
+                                safePage === page
+                                  ? "bg-[#B88B35] text-white shadow-sm ring-1 ring-[#B88B35]"
+                                  : "border border-gray-200 bg-white text-gray-700 hover:border-[#B88B35]/60 hover:bg-[#FCF9F2]"
+                              }`}
+                              aria-label={`Ir a página ${page}`}
+                              aria-current={safePage === page ? "page" : undefined}
+                            >
+                              {page}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handlePageChange(safePage + 1)}
+                        disabled={safePage === totalPages}
+                        className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-all hover:border-[#B88B35]/60 hover:bg-[#FCF9F2] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:bg-white cursor-pointer"
+                        aria-label="Página siguiente"
+                      >
+                        <span className="hidden sm:inline">Siguiente</span>
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </>
             )}
