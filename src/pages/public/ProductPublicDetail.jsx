@@ -108,7 +108,7 @@ function ZoomLightbox({ images, initialIndex, onClose }) {
 export default function ProductPublicDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { formatPrice } = useCurrency();
+  const { formatProductPrice, toPYG } = useCurrency();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -304,14 +304,15 @@ export default function ProductPublicDetail() {
 
             {/* Price + Desglose IVA (Régimen de Turismo) */}
             {Number(product.salePrice) > 0 && (() => {
+              const sourceCurrency = product.priceCurrency || "USD";
               const precioConIva = Number(product.salePrice);
-              const precioSinIva = Math.round(precioConIva / 1.10);
+              const precioSinIva = sourceCurrency === "USD" ? precioConIva / 1.10 : Math.round(precioConIva / 1.10);
               const montoIva = precioConIva - precioSinIva;
 
               return (
                 <>
                   <p className="mt-1.5 text-xl font-bold text-gray-900 sm:text-2xl tracking-tight">
-                    {formatPrice(precioConIva)}
+                    {formatProductPrice(precioConIva, sourceCurrency)}
                   </p>
 
                   <div className="mt-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
@@ -321,13 +322,13 @@ export default function ProductPublicDetail() {
                           Valor sin IVA (Extranjeros / Turistas)
                         </span>
                         <span className="shrink-0 font-semibold text-gray-900">
-                          {formatPrice(precioSinIva)}
+                          {formatProductPrice(precioSinIva, sourceCurrency)}
                         </span>
                       </div>
 
                       <div className="flex items-center justify-between gap-2 text-sm text-gray-500">
                         <span>IVA (10%)</span>
-                        <span className="shrink-0">{formatPrice(montoIva)}</span>
+                        <span className="shrink-0">{formatProductPrice(montoIva, sourceCurrency)}</span>
                       </div>
 
                       <div className="my-1.5 border-t border-slate-200" />
@@ -337,7 +338,7 @@ export default function ProductPublicDetail() {
                           Total con IVA (Residentes Paraguay)
                         </span>
                         <span className="shrink-0 font-bold text-gray-900">
-                          {formatPrice(precioConIva)}
+                          {formatProductPrice(precioConIva, sourceCurrency)}
                         </span>
                       </div>
                     </div>
@@ -366,7 +367,7 @@ export default function ProductPublicDetail() {
                   <>
                     {" de "}
                     <span className="font-bold text-[#153E7E]">
-                      Gs. {Math.round(Number(product.salePrice) / 12).toLocaleString("es-PY")}
+                      Gs. {Math.round(toPYG(product.salePrice, product.priceCurrency || "USD") / 12).toLocaleString("es-PY")}
                     </span>
                   </>
                 )}
@@ -457,7 +458,7 @@ export default function ProductPublicDetail() {
                 )}
                 <WhatsAppButton
                   productName={product.name}
-                  productPrice={Number(product.salePrice) > 0 ? formatPrice(product.salePrice) : null}
+                  productPrice={Number(product.salePrice) > 0 ? formatProductPrice(product.salePrice, product.priceCurrency || "USD") : null}
                   variant="inline"
                   className="w-full"
                 />
@@ -470,7 +471,7 @@ export default function ProductPublicDetail() {
                 )}
                 <WhatsAppButton
                   productName={product.name}
-                  productPrice={Number(product.salePrice) > 0 ? formatPrice(product.salePrice) : null}
+                  productPrice={Number(product.salePrice) > 0 ? formatProductPrice(product.salePrice, product.priceCurrency || "USD") : null}
                   variant="inline"
                   className="flex-1"
                 />

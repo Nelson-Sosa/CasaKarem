@@ -13,6 +13,7 @@ function sanitizeCartItem(product, quantity = 1) {
     name: product.name || "",
     salePrice: Number(product.salePrice) || 0,
     originalPrice: product.originalPrice != null ? Number(product.originalPrice) : null,
+    priceCurrency: product.priceCurrency || "USD",
     images: Array.isArray(product.images) ? product.images : [],
     categoryId: product.categoryId || "",
     categoryName: product.categoryName || "Sin categoría",

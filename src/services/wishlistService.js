@@ -45,6 +45,7 @@ export async function addToWishlist(uid, product) {
     images: product.images || [],
     salePrice: product.salePrice ?? null,
     originalPrice: product.originalPrice ?? null,
+    priceCurrency: product.priceCurrency || "USD",
     stock: product.stock ?? 0,
     categoryName: product.categoryName || "",
     categoryId: product.categoryId || "",

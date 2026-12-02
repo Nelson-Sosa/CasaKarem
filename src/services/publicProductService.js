@@ -25,6 +25,7 @@ function toPublicProduct(id, data, categoryName, subcategoryName) {
     salePrice: Number(data.salePrice) || 0,
     offerPrice: data.offerPrice != null ? Number(data.offerPrice) : null,
     originalPrice: data.originalPrice != null ? Number(data.originalPrice) : null,
+    priceCurrency: data.priceCurrency || "USD",
     images: Array.isArray(data.images) ? data.images : [],
     categoryId: data.categoryId || "",
     categoryName: categoryName || "Sin categoría",

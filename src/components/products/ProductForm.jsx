@@ -12,6 +12,7 @@ import {
 } from "../../utils/productValidation";
 import { getCategories } from "../../services/categoryService";
 import { generateSku } from "../../services/productService";
+import { useCurrency } from "../../context/CurrencyContext";
 import ProductGallery from "./ProductGallery";
 import ProductAttributes from "./ProductAttributes";
 import ProductSpecifications from "./ProductSpecifications";
@@ -27,6 +28,7 @@ function buildInitial(initialData) {
       purchasePrice: "",
       salePrice: "",
       offerPrice: "",
+      priceCurrency: "USD",
       stock: "0",
       minimumStock: "0",
       status: "active",
@@ -46,6 +48,7 @@ function buildInitial(initialData) {
     purchasePrice: initialData.purchasePrice?.toString() || "",
     salePrice: initialData.salePrice !== undefined && initialData.salePrice !== null ? initialData.salePrice.toString() : "",
     offerPrice: initialData.offerPrice?.toString() || "",
+    priceCurrency: "USD",
     stock: initialData.stock?.toString() || "0",
     minimumStock: initialData.minimumStock?.toString() || "0",
     status: initialData.status || "active",
@@ -58,6 +61,7 @@ function buildInitial(initialData) {
 }
 
 export default function ProductForm({ initialData, categories, onSubmit, onCancel, loading }) {
+  const { formatProductPrice } = useCurrency();
   const [form, setForm] = useState(() => buildInitial(initialData));
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
@@ -190,6 +194,7 @@ export default function ProductForm({ initialData, categories, onSubmit, onCance
       purchasePrice: Number(form.purchasePrice) || 0,
       salePrice: Number(form.salePrice) || 0,
       offerPrice: form.isOnSale && form.offerPrice ? Number(form.offerPrice) : null,
+      priceCurrency: "USD",
       stock: Number(form.stock) || 0,
       minimumStock: Number(form.minimumStock) || 0,
       subcategoryId: form.subcategoryId || null,
@@ -313,44 +318,68 @@ export default function ProductForm({ initialData, categories, onSubmit, onCance
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="prod-purchase" className="block text-sm font-medium text-gray-700">
-                Precio de compra <span className="text-gray-400 font-normal">(opcional)</span>
+                Precio de compra (USD){" "}
+                <span className="text-gray-400 font-normal">(opcional)</span>
               </label>
-              <input
-                id="prod-purchase"
-                type="number"
-                min="0"
-                step="0.01"
-                value={form.purchasePrice}
-                onChange={(e) => handleChange("purchasePrice", e.target.value)}
-                onBlur={() => handleBlur("purchasePrice")}
-                className={`mt-1 block w-full rounded-lg border px-4 py-2.5 text-sm text-gray-800 transition-colors focus:outline-none focus:ring-2 ${
-                  errors.purchasePrice
-                    ? "border-red-300 focus:border-red-400 focus:ring-red/20"
-                    : "border-gray-200 focus:border-primary focus:ring-primary/20"
-                }`}
-                placeholder="0.00"
-              />
+              <div className="relative mt-1">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                  US$
+                </span>
+                <input
+                  id="prod-purchase"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.purchasePrice}
+                  onChange={(e) => handleChange("purchasePrice", e.target.value)}
+                  onBlur={() => handleBlur("purchasePrice")}
+                  className={`block w-full rounded-lg border bg-white py-2.5 pl-11 pr-4 text-sm text-gray-800 transition-colors focus:outline-none focus:ring-2 ${
+                    errors.purchasePrice
+                      ? "border-red-300 focus:border-red-400 focus:ring-red/20"
+                      : "border-gray-200 focus:border-primary focus:ring-primary/20"
+                  }`}
+                  placeholder="0.00"
+                />
+              </div>
+              {Number(form.purchasePrice) > 0 && (
+                <p className="mt-1 text-[11px] font-medium text-gray-500">
+                  ≈ {formatProductPrice(form.purchasePrice, "USD", "PYG")}
+                </p>
+              )}
               {errors.purchasePrice && <p className="mt-1 text-xs text-red-500">{errors.purchasePrice}</p>}
             </div>
+
             <div>
               <label htmlFor="prod-sale" className="block text-sm font-medium text-gray-700">
-                Precio de venta
+                Precio de venta (USD)
               </label>
-              <input
-                id="prod-sale"
-                type="number"
-                min="0"
-                step="0.01"
-                value={form.salePrice}
-                onChange={(e) => handleChange("salePrice", e.target.value)}
-                onBlur={() => handleBlur("salePrice")}
-                className={`mt-1 block w-full rounded-lg border px-4 py-2.5 text-sm text-gray-800 transition-colors focus:outline-none focus:ring-2 ${
-                  errors.salePrice
-                    ? "border-red-300 focus:border-red-400 focus:ring-red/20"
-                    : "border-gray-200 focus:border-primary focus:ring-primary/20"
-                }`}
-                placeholder="0.00"
-              />
+              <div className="relative mt-1">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                  US$
+                </span>
+                <input
+                  id="prod-sale"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.salePrice}
+                  onChange={(e) => handleChange("salePrice", e.target.value)}
+                  onBlur={() => handleBlur("salePrice")}
+                  className={`block w-full rounded-lg border bg-white py-2.5 pl-11 pr-4 text-sm text-gray-800 transition-colors focus:outline-none focus:ring-2 ${
+                    errors.salePrice
+                      ? "border-red-300 focus:border-red-400 focus:ring-red/20"
+                      : "border-gray-200 focus:border-primary focus:ring-primary/20"
+                  }`}
+                  placeholder="0.00"
+                />
+              </div>
+              {Number(form.salePrice) > 0 && (
+                <p className="mt-1 text-[11px] font-medium text-gray-600">
+                  ≈ {formatProductPrice(form.salePrice, "USD", "PYG")} ·{" "}
+                  {formatProductPrice(form.salePrice, "USD", "BRL")} ·{" "}
+                  {formatProductPrice(form.salePrice, "USD", "ARS")}
+                </p>
+              )}
               {errors.salePrice && <p className="mt-1 text-xs text-red-500">{errors.salePrice}</p>}
             </div>
           </div>
@@ -451,23 +480,33 @@ export default function ProductForm({ initialData, categories, onSubmit, onCance
               
               <div>
                 <label htmlFor="prod-offer-price" className="block text-sm font-medium text-gray-700">
-                  Precio de oferta <span className="text-danger">*</span>
+                  Precio de oferta (USD) <span className="text-danger">*</span>
                 </label>
-                <input
-                  id="prod-offer-price"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={form.offerPrice}
-                  onChange={(e) => handleChange("offerPrice", e.target.value)}
-                  onBlur={() => handleBlur("offerPrice")}
-                  className={`mt-1 block w-full rounded-lg border px-4 py-2.5 text-sm text-gray-800 transition-colors focus:outline-none focus:ring-2 ${
-                    errors.offerPrice
-                      ? "border-red-300 focus:border-red-400 focus:ring-red/20"
-                      : "border-gray-200 focus:border-primary focus:ring-primary/20"
-                  }`}
-                  placeholder="0.00"
-                />
+                <div className="relative mt-1">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                    US$
+                  </span>
+                  <input
+                    id="prod-offer-price"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={form.offerPrice}
+                    onChange={(e) => handleChange("offerPrice", e.target.value)}
+                    onBlur={() => handleBlur("offerPrice")}
+                    className={`block w-full rounded-lg border bg-white py-2.5 pl-11 pr-4 text-sm text-gray-800 transition-colors focus:outline-none focus:ring-2 ${
+                      errors.offerPrice
+                        ? "border-red-300 focus:border-red-400 focus:ring-red/20"
+                        : "border-gray-200 focus:border-primary focus:ring-primary/20"
+                    }`}
+                    placeholder="0.00"
+                  />
+                </div>
+                {Number(form.offerPrice) > 0 && (
+                  <p className="mt-1 text-[11px] font-medium text-gray-600">
+                    ≈ {formatProductPrice(form.offerPrice, "USD", "PYG")}
+                  </p>
+                )}
                 {errors.offerPrice && <p className="mt-1 text-xs text-red-500">{errors.offerPrice}</p>}
                 
                 {/* Mostrar el descuento calculado */}

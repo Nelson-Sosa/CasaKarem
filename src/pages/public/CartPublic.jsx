@@ -17,16 +17,31 @@ import { getWhatsappNumber } from "../../services/settingsService";
 import { createPublicWhatsAppPedido } from "../../services/pedidoService";
 
 export default function CartPublic() {
-  const { cartItems, updateQuantity, removeFromCart, cartTotal, clearCart } = useCart();
-  const { formatPrice } = useCurrency();
+  const { cartItems, updateQuantity, removeFromCart, clearCart } = useCart();
+  const { currency, formatPrice, formatProductPrice, toPYG, toUSD } = useCurrency();
   const [waPhone, setWaPhone] = useState("");
   // Estados del flujo de finalización
   const [submitting, setSubmitting] = useState(false);
   const [orderResult, setOrderResult] = useState(null); // { id, orderCode }
   const [submitError, setSubmitError] = useState(null);
 
-  const subtotalSinIva = cartTotal > 0 ? Math.round(cartTotal / 1.10) : 0;
-  const montoIva = cartTotal > 0 ? cartTotal - subtotalSinIva : 0;
+  const cartTotalPYG = cartItems.reduce(
+    (sum, item) => sum + toPYG(item.salePrice, item.priceCurrency) * item.quantity,
+    0
+  );
+  const cartTotalUSD = cartItems.reduce(
+    (sum, item) => sum + toUSD(item.salePrice, item.priceCurrency) * item.quantity,
+    0
+  );
+
+  const subtotalSinIvaPYG = cartTotalPYG > 0 ? Math.round(cartTotalPYG / 1.10) : 0;
+  const montoIvaPYG = cartTotalPYG > 0 ? cartTotalPYG - subtotalSinIvaPYG : 0;
+
+  const subtotalSinIvaUSD = cartTotalUSD > 0 ? cartTotalUSD / 1.10 : 0;
+  const montoIvaUSD = cartTotalUSD > 0 ? cartTotalUSD - subtotalSinIvaUSD : 0;
+
+  const formatSummaryAmount = (pygVal, usdVal) =>
+    currency === "USD" ? formatProductPrice(usdVal, "USD", "USD") : formatPrice(pygVal);
 
   useEffect(() => {
     getWhatsappNumber().then((num) => setWaPhone(num || ""));
@@ -41,12 +56,12 @@ export default function CartPublic() {
     const hasUnpriced = cartItems.some((item) => (Number(item.salePrice) || 0) <= 0);
 
     const lines = cartItems.map((item) => {
-      const price = Number(item.salePrice) || 0;
-      if (price <= 0) {
+      const unitPYG = toPYG(item.salePrice, item.priceCurrency);
+      if (unitPYG <= 0) {
         return `• ${item.name} x${item.quantity} — *(Consultar precio)*`;
       }
-      const subtotal = price * item.quantity;
-      return `• ${item.name} x${item.quantity} = ${formatCurrency(subtotal)}`;
+      const subtotalPYG = unitPYG * item.quantity;
+      return `• ${item.name} x${item.quantity} = ${formatCurrency(subtotalPYG)}`;
     });
 
     const codeSection = orderCode ? [`📋 *Código de pedido: ${orderCode}*`, ""] : [];
@@ -62,15 +77,15 @@ export default function CartPublic() {
       : hasUnpriced
       ? [
           "",
-          `*Subtotal sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIva)}*`,
-          `IVA (10%): ${formatCurrency(montoIva)}`,
-          `*Subtotal con IVA (productos con precio): ${formatCurrency(cartTotal)}*`,
+          `*Subtotal sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIvaPYG)}*`,
+          `IVA (10%): ${formatCurrency(montoIvaPYG)}`,
+          `*Subtotal con IVA (productos con precio): ${formatCurrency(cartTotalPYG)}*`,
         ]
       : [
           "",
-          `*Total sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIva)}*`,
-          `IVA (10%): ${formatCurrency(montoIva)}`,
-          `*Total con IVA: ${formatCurrency(cartTotal)}*`,
+          `*Total sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIvaPYG)}*`,
+          `IVA (10%): ${formatCurrency(montoIvaPYG)}`,
+          `*Total con IVA: ${formatCurrency(cartTotalPYG)}*`,
         ];
 
     const footer = allUnpriced
@@ -90,7 +105,7 @@ export default function CartPublic() {
     ].join("\n");
 
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  }, [waPhone, cartItems, cartTotal, subtotalSinIva, montoIva]);
+  }, [waPhone, cartItems, cartTotalPYG, subtotalSinIvaPYG, montoIvaPYG, toPYG]);
 
   // Handler principal: registra el pedido en Firestore y abre WhatsApp
   async function handleFinalizarWhatsApp(e) {
@@ -101,16 +116,16 @@ export default function CartPublic() {
     setSubmitError(null);
 
     try {
-      // 1. Registrar el pedido en Firestore
+      // 1. Registrar el pedido en Firestore (siempre en Guaraníes)
       const result = await createPublicWhatsAppPedido({
         items: cartItems.map((item) => ({
           productId: item.id,
           name: item.name,
           sku: item.sku || "",
           quantity: item.quantity,
-          salePrice: Number(item.salePrice) || 0,
+          salePrice: toPYG(item.salePrice, item.priceCurrency),
         })),
-        total: cartTotal,
+        total: cartTotalPYG,
       });
 
       setOrderResult(result);
@@ -234,7 +249,7 @@ export default function CartPublic() {
                     </div>
                     {unitPrice > 0 ? (
                       <p className="shrink-0 text-sm font-bold text-gray-900 sm:text-base">
-                        {formatPrice(unitPrice)}
+                        {formatProductPrice(unitPrice, item.priceCurrency)}
                       </p>
                     ) : (
                       <span className="shrink-0 rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-xs font-medium text-amber-700">
@@ -282,7 +297,7 @@ export default function CartPublic() {
                         <p className="text-sm text-gray-500">
                           Subtotal:{" "}
                           <span className="font-bold text-gray-900">
-                            {formatPrice(subtotal)}
+                            {formatProductPrice(subtotal, item.priceCurrency)}
                           </span>
                         </p>
                       )}
@@ -316,13 +331,13 @@ export default function CartPublic() {
               <div className="flex items-center justify-between">
                 <span>Subtotal (sin IVA):</span>
                 <span className="font-semibold text-gray-900">
-                  {cartTotal > 0 ? formatPrice(subtotalSinIva) : "A consultar"}
+                  {cartTotalPYG > 0 ? formatSummaryAmount(subtotalSinIvaPYG, subtotalSinIvaUSD) : "A consultar"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span>IVA (10%):</span>
                 <span className="font-semibold text-gray-900">
-                  {cartTotal > 0 ? formatPrice(montoIva) : "A consultar"}
+                  {cartTotalPYG > 0 ? formatSummaryAmount(montoIvaPYG, montoIvaUSD) : "A consultar"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -339,7 +354,7 @@ export default function CartPublic() {
               <div className="flex items-center justify-between text-base">
                 <span className="font-bold text-gray-900">Total (con IVA):</span>
                 <span className="text-xl font-extrabold text-primary">
-                  {cartTotal > 0 ? formatPrice(cartTotal) : "A consultar"}
+                  {cartTotalPYG > 0 ? formatSummaryAmount(cartTotalPYG, cartTotalUSD) : "A consultar"}
                 </span>
               </div>
             </div>

@@ -2,9 +2,10 @@ import { Pencil, EyeOff, Eye, Trash2, ImageOff, Search } from "lucide-react";
 import ProductStatusBadge from "./ProductStatusBadge";
 import StockBadge from "./StockBadge";
 import { getThumbImage } from "../../lib/cloudinary";
-import { formatCurrency } from "../../utils/formatCurrency";
+import { useCurrency } from "../../context/CurrencyContext";
 
 export default function ProductTable({ products, onEdit, onToggleStatus, onDelete, onViewDetail }) {
+  const { formatProductPrice } = useCurrency();
   return (
     <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-border">
       <table className="w-full text-left text-sm">
@@ -70,7 +71,14 @@ export default function ProductTable({ products, onEdit, onToggleStatus, onDelet
                 </td>
                 <td className="px-4 py-3.5 font-medium text-gray-800">
                   {Number(prod.salePrice) > 0 ? (
-                    formatCurrency(prod.salePrice)
+                    <div>
+                      <span className="font-semibold text-gray-900">
+                        {formatProductPrice(prod.salePrice, "USD", "USD")}
+                      </span>
+                      <p className="text-[11px] font-normal text-gray-500">
+                        ≈ {formatProductPrice(prod.salePrice, "USD", "PYG")}
+                      </p>
+                    </div>
                   ) : (
                     <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-xs font-medium text-amber-700">
                       Sin precio

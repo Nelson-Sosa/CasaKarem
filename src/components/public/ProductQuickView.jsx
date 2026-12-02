@@ -11,7 +11,7 @@ import BottomSheet from "../ui/BottomSheet";
 export default function ProductQuickView({ product, onClose }) {
   const navigate = useNavigate();
   const { addToCart, isInCart } = useCart();
-  const { formatPrice } = useCurrency();
+  const { formatProductPrice } = useCurrency();
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -110,7 +110,7 @@ export default function ProductQuickView({ product, onClose }) {
 
         {Number(product.salePrice) > 0 && (
           <div className="text-2xl font-bold text-gray-900 mb-4">
-            {formatPrice(product.salePrice)}
+            {formatProductPrice(product.salePrice, product.priceCurrency || "USD")}
           </div>
         )}
 

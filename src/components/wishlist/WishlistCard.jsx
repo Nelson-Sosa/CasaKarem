@@ -13,7 +13,7 @@ import { timeAgo } from "../../utils/dateUtils";
 export default function WishlistCard({ product, isSelected, onSelectToggle }) {
   const { removeFromWishlist } = useWishlist();
   const { addToCart, isInCart } = useCart();
-  const { formatPrice } = useCurrency();
+  const { formatProductPrice } = useCurrency();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
 
@@ -118,12 +118,12 @@ export default function WishlistCard({ product, isSelected, onSelectToggle }) {
             {Number(product.salePrice) > 0 && (
               <div className="mt-2.5 flex items-end gap-2">
                 <span className="text-lg font-bold text-gray-900">
-                  {formatPrice(product.salePrice)}
+                  {formatProductPrice(product.salePrice, product.priceCurrency || "USD")}
                 </span>
                 {/* Si hay precio original (futuro) */}
                 {product.originalPrice && product.originalPrice > product.salePrice && (
                   <span className="text-xs text-gray-400 line-through mb-0.5">
-                    {formatPrice(product.originalPrice)}
+                    {formatProductPrice(product.originalPrice, product.priceCurrency || "USD")}
                   </span>
                 )}
               </div>

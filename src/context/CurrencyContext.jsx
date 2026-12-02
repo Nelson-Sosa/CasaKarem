@@ -42,31 +42,59 @@ export function CurrencyProvider({ children }) {
     }
   }, []);
 
-  const formatPrice = useCallback(
-    (valueInPYG, overrideCurrency = null) => {
-      if (valueInPYG === null || valueInPYG === undefined) return "—";
-      const num = Number(valueInPYG);
+  const toPYG = useCallback(
+    (amount, sourceCurrency = "PYG") => {
+      const num = Number(amount);
+      if (!num || isNaN(num)) return 0;
+      if (sourceCurrency === "USD") {
+        const usdRate = Number(rates?.USD) || DEFAULT_EXCHANGE_RATES.USD;
+        return Math.round(num * usdRate);
+      }
+      return Math.round(num);
+    },
+    [rates]
+  );
+
+  const toUSD = useCallback(
+    (amount, sourceCurrency = "PYG") => {
+      const num = Number(amount);
+      if (!num || isNaN(num)) return 0;
+      if (sourceCurrency === "USD") return num;
+      const usdRate = Number(rates?.USD) || DEFAULT_EXCHANGE_RATES.USD;
+      return usdRate > 0 ? num / usdRate : 0;
+    },
+    [rates]
+  );
+
+  const formatProductPrice = useCallback(
+    (amount, sourceCurrency = "PYG", overrideCurrency = null) => {
+      if (amount === null || amount === undefined) return "—";
+      const num = Number(amount);
       if (isNaN(num)) return "—";
 
       const target = overrideCurrency || currency;
-
-      if (target === "PYG") {
-        return `Gs. ${Math.round(num).toLocaleString("es-PY")}`;
-      }
-
-      const rate = Number(rates?.[target]);
-      if (!rate || rate <= 0) {
-        return `Gs. ${Math.round(num).toLocaleString("es-PY")}`;
-      }
-
-      const converted = num / rate;
+      const usdRate = Number(rates?.USD) || DEFAULT_EXCHANGE_RATES.USD;
 
       if (target === "USD") {
-        return `US$ ${converted.toLocaleString("es-PY", {
+        const usdVal = sourceCurrency === "USD" ? num : usdRate > 0 ? num / usdRate : 0;
+        return `US$ ${usdVal.toLocaleString("es-PY", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         })}`;
       }
+
+      const pygVal = sourceCurrency === "USD" ? Math.round(num * usdRate) : num;
+
+      if (target === "PYG") {
+        return `Gs. ${Math.round(pygVal).toLocaleString("es-PY")}`;
+      }
+
+      const rate = Number(rates?.[target]);
+      if (!rate || rate <= 0) {
+        return `Gs. ${Math.round(pygVal).toLocaleString("es-PY")}`;
+      }
+
+      const converted = pygVal / rate;
 
       if (target === "BRL") {
         return `R$ ${converted.toLocaleString("es-PY", {
@@ -79,9 +107,15 @@ export function CurrencyProvider({ children }) {
         return `ARS ${Math.round(converted).toLocaleString("es-PY")}`;
       }
 
-      return `Gs. ${Math.round(num).toLocaleString("es-PY")}`;
+      return `Gs. ${Math.round(pygVal).toLocaleString("es-PY")}`;
     },
     [currency, rates]
+  );
+
+  const formatPrice = useCallback(
+    (valueInPYG, overrideCurrency = null) =>
+      formatProductPrice(valueInPYG, "PYG", overrideCurrency),
+    [formatProductPrice]
   );
 
   const currentCurrencyObj = useMemo(
@@ -97,9 +131,23 @@ export function CurrencyProvider({ children }) {
       rates,
       ratesLoaded,
       refreshRates,
+      toPYG,
+      toUSD,
+      formatProductPrice,
       formatPrice,
     }),
-    [currency, currentCurrencyObj, setCurrency, rates, ratesLoaded, refreshRates, formatPrice]
+    [
+      currency,
+      currentCurrencyObj,
+      setCurrency,
+      rates,
+      ratesLoaded,
+      refreshRates,
+      toPYG,
+      toUSD,
+      formatProductPrice,
+      formatPrice,
+    ]
   );
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { Search, SlidersHorizontal, X, Package, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { subscribeToActiveProducts } from "../../services/publicProductService";
+import { useCurrency } from "../../context/CurrencyContext";
 import ProductCard from "../../components/public/ProductCard";
 import ProductQuickView from "../../components/public/ProductQuickView";
 import BottomSheet from "../../components/ui/BottomSheet";
@@ -21,6 +22,7 @@ const PRODUCTS_PER_PAGE = 20;
 
 export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { toPYG } = useCurrency();
   const [allProducts, setAllProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -140,7 +142,11 @@ export default function Catalog() {
       let bValue = b[field];
       
       // Manejar campos especiales
-      if (field === "createdAt") {
+      if (field === "salePrice") {
+        // Normalizar a PYG para ordenar correctamente productos en USD y PYG
+        aValue = toPYG(a.salePrice, a.priceCurrency);
+        bValue = toPYG(b.salePrice, b.priceCurrency);
+      } else if (field === "createdAt") {
         // Convertir timestamps de Firestore a milisegundos (con fallback a Date.now() para productos recién creados)
         aValue = aValue?.toMillis ? aValue.toMillis() : (aValue?.seconds ? aValue.seconds * 1000 : Date.now());
         bValue = bValue?.toMillis ? bValue.toMillis() : (bValue?.seconds ? bValue.seconds * 1000 : Date.now());
@@ -157,7 +163,7 @@ export default function Catalog() {
     });
 
     return result;
-  }, [allProducts, search, selectedCategory, sort]);
+  }, [allProducts, search, selectedCategory, sort, toPYG]);
 
   // Reset página cuando cambian los filtros
   useEffect(() => {

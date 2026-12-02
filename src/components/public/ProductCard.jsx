@@ -10,7 +10,8 @@ import FavoriteButton from "./FavoriteButton";
 
 function ProductCardBase({ product }) {
   const navigate = useNavigate();
-  const { formatPrice } = useCurrency();
+  const { formatProductPrice } = useCurrency();
+  const sourceCurrency = product.priceCurrency || "USD";
   const image =
     Array.isArray(product.images) && product.images.length > 0
       ? product.images[0]
@@ -96,15 +97,15 @@ function ProductCardBase({ product }) {
             hasDiscount ? (
               <div className="mb-2.5">
                 <p className="text-xs text-gray-500 line-through">
-                  {formatPrice(product.salePrice)}
+                  {formatProductPrice(product.salePrice, sourceCurrency)}
                 </p>
                 <p className="text-base font-bold text-[#E30613]">
-                  {formatPrice(displayPrice)}
+                  {formatProductPrice(displayPrice, sourceCurrency)}
                 </p>
               </div>
             ) : (
               <p className="mb-2.5 text-base font-bold text-gray-900">
-                {formatPrice(displayPrice)}
+                {formatProductPrice(displayPrice, sourceCurrency)}
               </p>
             )
           )}

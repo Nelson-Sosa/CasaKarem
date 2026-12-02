@@ -177,6 +177,7 @@ export function validateProduct(data, categories) {
       sku: data.sku ? sanitizeText(data.sku) : "",
       purchasePrice: Number(data.purchasePrice) || 0,
       salePrice: Number(data.salePrice) || 0,
+      priceCurrency: "USD",
       stock: Number(data.stock) || 0,
       minimumStock: Number(data.minimumStock) || 0,
       status: data.status || "active",

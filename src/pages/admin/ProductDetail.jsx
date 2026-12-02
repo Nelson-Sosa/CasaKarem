@@ -19,7 +19,7 @@ import { useAuth } from "../../context/AuthContext";
 import * as productService from "../../services/productService";
 import { getCategories } from "../../services/categoryService";
 import { getDetailImage, getThumbImage } from "../../lib/cloudinary";
-import { formatCurrency } from "../../utils/formatCurrency";
+import { useCurrency } from "../../context/CurrencyContext";
 import ProductStatusBadge from "../../components/products/ProductStatusBadge";
 import StockBadge from "../../components/products/StockBadge";
 import PageContainer from "../../components/layout/PageContainer";
@@ -28,6 +28,7 @@ export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { formatProductPrice } = useCurrency();
 
   const [product, setProduct] = useState(null);
   const [categoryMap, setCategoryMap] = useState({});
@@ -251,14 +252,24 @@ export default function ProductDetail() {
                 <div>
                   <p className="text-xs text-gray-400">Precio de venta</p>
                   <p className="mt-0.5 text-lg font-bold text-gray-800">
-                    {formatCurrency(product.salePrice)}
+                    {formatProductPrice(product.salePrice, "USD", "USD")}
                   </p>
+                  {Number(product.salePrice) > 0 && (
+                    <p className="text-xs text-gray-500">
+                      ≈ {formatProductPrice(product.salePrice, "USD", "PYG")}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <p className="text-xs text-gray-400">Precio de compra</p>
                   <p className="mt-0.5 text-sm text-gray-600">
-                    {formatCurrency(product.purchasePrice)}
+                    {formatProductPrice(product.purchasePrice, "USD", "USD")}
                   </p>
+                  {Number(product.purchasePrice) > 0 && (
+                    <p className="text-xs text-gray-400">
+                      ≈ {formatProductPrice(product.purchasePrice, "USD", "PYG")}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
