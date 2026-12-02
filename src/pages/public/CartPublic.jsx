@@ -11,14 +11,13 @@ import {
 } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useCurrency } from "../../context/CurrencyContext";
-import { formatCurrency } from "../../utils/formatCurrency";
 import ProductImage from "../../components/ui/ProductImage";
 import { getWhatsappNumber } from "../../services/settingsService";
 import { createPublicWhatsAppPedido } from "../../services/pedidoService";
 
 export default function CartPublic() {
   const { cartItems, updateQuantity, removeFromCart, clearCart } = useCart();
-  const { currency, formatPrice, formatProductPrice, toPYG, toUSD } = useCurrency();
+  const { currency, formatPrice, formatProductPrice, toPYG, toUSD, rates } = useCurrency();
   const [waPhone, setWaPhone] = useState("");
   // Estados del flujo de finalización
   const [submitting, setSubmitting] = useState(false);
@@ -55,13 +54,15 @@ export default function CartPublic() {
     const allUnpriced = cartItems.every((item) => (Number(item.salePrice) || 0) <= 0);
     const hasUnpriced = cartItems.some((item) => (Number(item.salePrice) || 0) <= 0);
 
+    // Formatear cada línea según la moneda seleccionada por el usuario
     const lines = cartItems.map((item) => {
-      const unitPYG = toPYG(item.salePrice, item.priceCurrency);
-      if (unitPYG <= 0) {
+      const unitPrice = Number(item.salePrice) || 0;
+      if (unitPrice <= 0) {
         return `• ${item.name} x${item.quantity} — *(Consultar precio)*`;
       }
-      const subtotalPYG = unitPYG * item.quantity;
-      return `• ${item.name} x${item.quantity} = ${formatCurrency(subtotalPYG)}`;
+      const subtotal = unitPrice * item.quantity;
+      const formattedSubtotal = formatProductPrice(subtotal, item.priceCurrency);
+      return `• ${item.name} x${item.quantity} = ${formattedSubtotal}`;
     });
 
     const codeSection = orderCode ? [`📋 *Código de pedido: ${orderCode}*`, ""] : [];
@@ -72,20 +73,21 @@ export default function CartPublic() {
       ? "🛒 *Hola Casa Karem, quiero realizar el siguiente pedido / consulta:*"
       : "🛒 *Hola Casa Karem, quiero realizar el siguiente pedido:*";
 
+    // Usar formatSummaryAmount() que respeta la moneda seleccionada
     const totalSection = allUnpriced
       ? []
       : hasUnpriced
       ? [
           "",
-          `*Subtotal sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIvaPYG)}*`,
-          `IVA (10%): ${formatCurrency(montoIvaPYG)}`,
-          `*Subtotal con IVA (productos con precio): ${formatCurrency(cartTotalPYG)}*`,
+          `*Subtotal sin IVA (ref. extranjeros): ${formatSummaryAmount(subtotalSinIvaPYG, subtotalSinIvaUSD)}*`,
+          `IVA (10%): ${formatSummaryAmount(montoIvaPYG, montoIvaUSD)}`,
+          `*Subtotal con IVA (productos con precio): ${formatSummaryAmount(cartTotalPYG, cartTotalUSD)}*`,
         ]
       : [
           "",
-          `*Total sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIvaPYG)}*`,
-          `IVA (10%): ${formatCurrency(montoIvaPYG)}`,
-          `*Total con IVA: ${formatCurrency(cartTotalPYG)}*`,
+          `*Total sin IVA (ref. extranjeros): ${formatSummaryAmount(subtotalSinIvaPYG, subtotalSinIvaUSD)}*`,
+          `IVA (10%): ${formatSummaryAmount(montoIvaPYG, montoIvaUSD)}`,
+          `*Total con IVA: ${formatSummaryAmount(cartTotalPYG, cartTotalUSD)}*`,
         ];
 
     const footer = allUnpriced
@@ -105,7 +107,8 @@ export default function CartPublic() {
     ].join("\n");
 
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  }, [waPhone, cartItems, cartTotalPYG, subtotalSinIvaPYG, montoIvaPYG, toPYG]);
+  }, [waPhone, cartItems, cartTotalPYG, cartTotalUSD, subtotalSinIvaPYG, subtotalSinIvaUSD, 
+      montoIvaPYG, montoIvaUSD, formatProductPrice, formatSummaryAmount]);
 
   // Handler principal: registra el pedido en Firestore y abre WhatsApp
   async function handleFinalizarWhatsApp(e) {
@@ -116,16 +119,21 @@ export default function CartPublic() {
     setSubmitError(null);
 
     try {
-      // 1. Registrar el pedido en Firestore (siempre en Guaraníes)
+      // 1. Registrar el pedido en Firestore (mantiene moneda original)
       const result = await createPublicWhatsAppPedido({
         items: cartItems.map((item) => ({
           productId: item.id,
           name: item.name,
           sku: item.sku || "",
           quantity: item.quantity,
-          salePrice: toPYG(item.salePrice, item.priceCurrency),
+          unitPrice: item.salePrice,
+          currency: item.priceCurrency,
+          subtotal: item.salePrice * item.quantity,
         })),
-        total: cartTotalPYG,
+        total: currency === "PYG" ? cartTotalPYG : cartTotalUSD,
+        currency: currency,
+        totalInPYG: cartTotalPYG,
+        exchangeRate: currency !== "PYG" ? (rates?.USD || 6400) : null,
       });
 
       setOrderResult(result);

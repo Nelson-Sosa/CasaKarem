@@ -31,6 +31,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import StatCard from "../../components/ui/StatCard";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../hooks/useProducts";
+import { useCurrency } from "../../context/CurrencyContext";
 import { PEDIDO_STATUS, STATUS_CONFIG } from "../../constants/pedidoStatus";
 
 const PAGE_SIZE = 20;
@@ -38,6 +39,33 @@ const PAGE_SIZE = 20;
 // ─────────────────────────────────────────────────────────────
 //  Helpers
 // ─────────────────────────────────────────────────────────────
+
+// Componente para mostrar el total con la moneda original del pedido
+function PedidoTotal({ pedido, formatProductPrice }) {
+  const displayCurrency = pedido.currency || "PYG";
+  
+  // Pedidos antiguos sin campo currency se muestran en PYG
+  if (displayCurrency === "PYG") {
+    return (
+      <span className="font-semibold text-gray-900">
+        {formatCurrency(pedido.total)}
+      </span>
+    );
+  }
+  
+  // Pedidos nuevos con moneda diferente a PYG
+  return (
+    <div className="flex flex-col">
+      <span className="text-sm font-bold text-gray-900">
+        {formatProductPrice(pedido.total, "USD", displayCurrency)}
+      </span>
+      <span className="text-xs text-gray-500">
+        ≈ {formatCurrency(pedido.totalInPYG || pedido.total)}
+      </span>
+    </div>
+  );
+}
+
 function formatDate(ts) {
   if (!ts) return "—";
   const d = ts.toDate ? ts.toDate() : new Date(ts);
@@ -96,7 +124,7 @@ function StatusBadge({ status }) {
 // ─────────────────────────────────────────────────────────────
 //  Detail Modal
 // ─────────────────────────────────────────────────────────────
-function PedidoDetailModal({ pedido, onClose, onDelete, deleting, onUpdate }) {
+function PedidoDetailModal({ pedido, onClose, onDelete, deleting, onUpdate, formatProductPrice }) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -241,7 +269,13 @@ function PedidoDetailModal({ pedido, onClose, onDelete, deleting, onUpdate }) {
           <div className="space-y-1.5 border-t border-border pt-3 text-sm">
             <div className="flex justify-between">
               <span className="text-gray-500">Subtotal</span>
-              <span className="font-medium">{formatCurrency(pedido.subtotal)}</span>
+              <span className="font-medium">
+                {pedido.currency && pedido.currency !== "PYG" ? (
+                  <PedidoTotal pedido={{ ...pedido, total: pedido.subtotal }} formatProductPrice={formatProductPrice} />
+                ) : (
+                  formatCurrency(pedido.subtotal)
+                )}
+              </span>
             </div>
             {pedido.discount > 0 && (
               <div className="flex justify-between">
@@ -251,7 +285,9 @@ function PedidoDetailModal({ pedido, onClose, onDelete, deleting, onUpdate }) {
             )}
             <div className="flex justify-between border-t pt-1.5">
               <span className="font-semibold text-gray-700">Total</span>
-              <span className="text-base font-bold text-gray-900">{formatCurrency(pedido.total)}</span>
+              <span className="text-base font-bold text-gray-900">
+                <PedidoTotal pedido={pedido} formatProductPrice={formatProductPrice} />
+              </span>
             </div>
           </div>
         </div>
@@ -278,7 +314,7 @@ function PedidoDetailModal({ pedido, onClose, onDelete, deleting, onUpdate }) {
 // ─────────────────────────────────────────────────────────────
 //  Confirm Delivery Modal
 // ─────────────────────────────────────────────────────────────
-function DeliverConfirmModal({ pedido, onConfirm, onClose, delivering }) {
+function DeliverConfirmModal({ pedido, onConfirm, onClose, delivering, formatProductPrice }) {
   const [stockErrors, setStockErrors] = useState(null);
 
   if (!pedido) return null;
@@ -307,7 +343,9 @@ function DeliverConfirmModal({ pedido, onConfirm, onClose, delivering }) {
 
         <div className="mt-4 rounded-lg bg-gray-50 px-4 py-3 text-sm">
           <p className="font-medium text-gray-700">{productsSummary(pedido.items)}</p>
-          <p className="mt-1 text-base font-bold text-gray-900">{formatCurrency(pedido.total)}</p>
+          <p className="mt-1 text-base font-bold text-gray-900">
+            <PedidoTotal pedido={pedido} formatProductPrice={formatProductPrice} />
+          </p>
           {pedido.clientName && (
             <p className="mt-0.5 text-xs text-gray-500">Cliente: {pedido.clientName}</p>
           )}
@@ -365,7 +403,7 @@ function DeliverConfirmModal({ pedido, onConfirm, onClose, delivering }) {
 // ─────────────────────────────────────────────────────────────
 //  Cancel Confirm Dialog
 // ─────────────────────────────────────────────────────────────
-function CancelConfirmDialog({ pedido, onConfirm, onClose, cancelling }) {
+function CancelConfirmDialog({ pedido, onConfirm, onClose, cancelling, formatProductPrice }) {
   if (!pedido) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -379,7 +417,9 @@ function CancelConfirmDialog({ pedido, onConfirm, onClose, cancelling }) {
           <p className="mt-2 text-sm text-gray-600 leading-relaxed">
             El stock reservado de los productos será liberado.
           </p>
-          <p className="mt-1 font-semibold text-gray-800">{formatCurrency(pedido.total)}</p>
+          <p className="mt-1 font-semibold text-gray-800">
+            <PedidoTotal pedido={pedido} formatProductPrice={formatProductPrice} />
+          </p>
         </div>
         <div className="mt-6 flex gap-3">
           <button
@@ -743,6 +783,7 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
 // ─────────────────────────────────────────────────────────────
 export default function Pedidos() {
   const { user } = useAuth();
+  const { formatProductPrice } = useCurrency();
   const [pedidos, setPedidos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
@@ -1147,8 +1188,8 @@ export default function Pedidos() {
                         <td className="whitespace-nowrap px-4 py-3 text-gray-600">
                           {pedido.clientName || <span className="text-gray-400">General</span>}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900">
-                          {formatCurrency(pedido.total)}
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <PedidoTotal pedido={pedido} formatProductPrice={formatProductPrice} />
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <StatusBadge status={pedido.status} />
@@ -1287,7 +1328,7 @@ export default function Pedidos() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-bold text-gray-900">{formatCurrency(pedido.total)}</span>
+                        <PedidoTotal pedido={pedido} formatProductPrice={formatProductPrice} />
                         <StatusBadge status={pedido.status} />
                       </div>
                       <p className="mt-0.5 text-xs text-gray-500">{formatDateShort(pedido.createdAt)}</p>
@@ -1402,6 +1443,7 @@ export default function Pedidos() {
           onClose={() => setSelectedPedido(null)}
           onDelete={handleDelete}
           deleting={deleting}
+          formatProductPrice={formatProductPrice}
           onUpdate={(newClientName) => {
             // Actualizar el pedido seleccionado inmediatamente para reflejar el cambio en el modal
             setSelectedPedido(prev => ({
@@ -1419,6 +1461,7 @@ export default function Pedidos() {
           onConfirm={handleDeliver}
           onClose={() => setDeliverTarget(null)}
           delivering={delivering}
+          formatProductPrice={formatProductPrice}
         />
       )}
       {cancelTarget && (
@@ -1427,6 +1470,7 @@ export default function Pedidos() {
           onConfirm={handleCancel}
           onClose={() => setCancelTarget(null)}
           cancelling={cancelling}
+          formatProductPrice={formatProductPrice}
         />
       )}
       {creating && (

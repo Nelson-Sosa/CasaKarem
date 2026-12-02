@@ -149,7 +149,14 @@ export async function createPedido({
 //  Registra automáticamente un pedido originado desde el carrito
 //  público al hacer clic en "Finalizar por WhatsApp".
 // ─────────────────────────────────────────────────────────────
-export async function createPublicWhatsAppPedido({ items, total, notes = null }) {
+export async function createPublicWhatsAppPedido({ 
+  items, 
+  total, 
+  currency = "PYG",
+  totalInPYG = null,
+  exchangeRate = null,
+  notes = null 
+}) {
   if (!items || items.length === 0) throw new Error("EMPTY_PEDIDO");
   if (total < 0) throw new Error("NEGATIVE_TOTAL");
 
@@ -158,7 +165,7 @@ export async function createPublicWhatsAppPedido({ items, total, notes = null })
   const orderCode = `CK-${randomSuffix}`;
 
   const subtotal = items.reduce((sum, item) => {
-    const price = Number(item.salePrice || item.unitPrice) || 0;
+    const price = Number(item.unitPrice || item.salePrice) || 0;
     return sum + price * (Number(item.quantity) || 1);
   }, 0);
 
@@ -169,14 +176,18 @@ export async function createPublicWhatsAppPedido({ items, total, notes = null })
       name: item.name || "",
       sku: item.sku || "",
       quantity: Number(item.quantity) || 1,
-      unitPrice: Number(item.salePrice || item.unitPrice) || 0,
-      subtotal: (Number(item.salePrice || item.unitPrice) || 0) * (Number(item.quantity) || 1),
+      unitPrice: Number(item.unitPrice || item.salePrice) || 0,
+      currency: item.currency || currency,
+      subtotal: Number(item.subtotal) || (Number(item.unitPrice || item.salePrice) || 0) * (Number(item.quantity) || 1),
     })),
     subtotal: subtotal || total,
     discountType: null,
     discountValue: 0,
     discount: 0,
     total: Number(total) || subtotal,
+    currency: currency,
+    totalInPYG: totalInPYG !== null ? Number(totalInPYG) : (currency === "PYG" ? Number(total) : null),
+    exchangeRateUsed: exchangeRate !== null ? Number(exchangeRate) : null,
     paymentMethod: null,
     clientId: null,
     clientName: "Cliente WhatsApp Web",
