@@ -16,8 +16,7 @@ const BANNERS = [
     id: 2,
     src: "/bannerElectronica.webp",
     alt: "Electrónica y Tecnología",
-    objectPositionClass: "object-center",
-    fitClass: "object-contain md:object-cover bg-gradient-to-b from-[#E5E5E5] via-[#E5E5E5] to-[#EFEFEF] md:bg-none",
+    objectPositionClass: "object-center md:object-[center_42%]",
     hasButton: false,
   },
 ];
@@ -82,7 +81,7 @@ export default function CatalogHero() {
   return (
     <div
       onClick={handleScrollToCatalog}
-      className="group relative flex w-full aspect-[16/9] md:aspect-auto md:h-[400px] lg:h-[480px] xl:h-[520px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border"
+      className="group relative flex w-full aspect-[16/9] md:aspect-auto md:h-[450px] lg:h-[550px] xl:h-[600px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border"
     >
       {/* Banners con AnimatePresence para transiciones suaves */}
       <AnimatePresence mode="wait">
