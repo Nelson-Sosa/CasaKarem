@@ -17,6 +17,7 @@ const BANNERS = [
     src: "/bannerElectronica.webp",
     alt: "Electrónica y Tecnología",
     objectPositionClass: "object-center",
+    fitClass: "object-contain md:object-cover bg-gradient-to-b from-[#E5E5E5] via-[#E5E5E5] to-[#EFEFEF] md:bg-none",
     hasButton: false,
   },
 ];
@@ -97,7 +98,7 @@ export default function CatalogHero() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
-          className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] ${currentBanner.objectPositionClass}`}
+          className={`absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.02] ${currentBanner.fitClass || "object-cover"} ${currentBanner.objectPositionClass}`}
         />
       </AnimatePresence>
 
