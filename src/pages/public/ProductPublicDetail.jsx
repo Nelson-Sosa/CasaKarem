@@ -303,12 +303,49 @@ export default function ProductPublicDetail() {
               {product.name}
             </h1>
 
-            {/* Price */}
-            {Number(product.salePrice) > 0 && (
-              <p className="mt-1.5 text-xl font-bold text-gray-900 sm:text-2xl tracking-tight">
-                {formatPrice(product.salePrice)}
-              </p>
-            )}
+            {/* Price + Desglose IVA (Régimen de Turismo) */}
+            {Number(product.salePrice) > 0 && (() => {
+              const precioConIva = Number(product.salePrice);
+              const precioSinIva = Math.round(precioConIva / 1.10);
+              const montoIva = precioConIva - precioSinIva;
+
+              return (
+                <>
+                  <p className="mt-1.5 text-xl font-bold text-gray-900 sm:text-2xl tracking-tight">
+                    {formatPrice(precioConIva)}
+                  </p>
+
+                  <div className="mt-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="text-gray-700 font-medium">
+                          Valor sin IVA (Extranjeros / Turistas)
+                        </span>
+                        <span className="shrink-0 font-semibold text-gray-900">
+                          {formatPrice(precioSinIva)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-sm text-gray-500">
+                        <span>IVA (10%)</span>
+                        <span className="shrink-0">{formatPrice(montoIva)}</span>
+                      </div>
+
+                      <div className="my-1.5 border-t border-slate-200" />
+
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="font-bold text-gray-900">
+                          Total con IVA (Residentes Paraguay)
+                        </span>
+                        <span className="shrink-0 font-bold text-gray-900">
+                          {formatPrice(precioConIva)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
 
             {/* Badges */}
             <div className="mt-2.5 flex flex-wrap gap-2">

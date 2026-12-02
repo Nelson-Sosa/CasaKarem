@@ -25,6 +25,9 @@ export default function CartPublic() {
   const [orderResult, setOrderResult] = useState(null); // { id, orderCode }
   const [submitError, setSubmitError] = useState(null);
 
+  const subtotalSinIva = cartTotal > 0 ? Math.round(cartTotal / 1.10) : 0;
+  const montoIva = cartTotal > 0 ? cartTotal - subtotalSinIva : 0;
+
   useEffect(() => {
     getWhatsappNumber().then((num) => setWaPhone(num || ""));
   }, []);
@@ -56,11 +59,18 @@ export default function CartPublic() {
 
     const totalSection = allUnpriced
       ? []
+      : hasUnpriced
+      ? [
+          "",
+          `*Subtotal sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIva)}*`,
+          `IVA (10%): ${formatCurrency(montoIva)}`,
+          `*Subtotal con IVA (productos con precio): ${formatCurrency(cartTotal)}*`,
+        ]
       : [
           "",
-          hasUnpriced
-            ? `*Subtotal productos con precio: ${formatCurrency(cartTotal)}*`
-            : `*Total: ${formatCurrency(cartTotal)}*`,
+          `*Total sin IVA (ref. extranjeros): ${formatCurrency(subtotalSinIva)}*`,
+          `IVA (10%): ${formatCurrency(montoIva)}`,
+          `*Total con IVA: ${formatCurrency(cartTotal)}*`,
         ];
 
     const footer = allUnpriced
@@ -80,7 +90,7 @@ export default function CartPublic() {
     ].join("\n");
 
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  }, [waPhone, cartItems, cartTotal]);
+  }, [waPhone, cartItems, cartTotal, subtotalSinIva, montoIva]);
 
   // Handler principal: registra el pedido en Firestore y abre WhatsApp
   async function handleFinalizarWhatsApp(e) {
@@ -304,9 +314,15 @@ export default function CartPublic() {
 
             <div className="mt-6 space-y-4 text-sm text-gray-600">
               <div className="flex items-center justify-between">
-                <span>Subtotal</span>
+                <span>Subtotal (sin IVA):</span>
                 <span className="font-semibold text-gray-900">
-                  {cartTotal > 0 ? formatPrice(cartTotal) : "A consultar"}
+                  {cartTotal > 0 ? formatPrice(subtotalSinIva) : "A consultar"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>IVA (10%):</span>
+                <span className="font-semibold text-gray-900">
+                  {cartTotal > 0 ? formatPrice(montoIva) : "A consultar"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -321,7 +337,7 @@ export default function CartPublic() {
               <div className="my-2 h-px w-full bg-gray-100" />
 
               <div className="flex items-center justify-between text-base">
-                <span className="font-bold text-gray-900">Total</span>
+                <span className="font-bold text-gray-900">Total (con IVA):</span>
                 <span className="text-xl font-extrabold text-primary">
                   {cartTotal > 0 ? formatPrice(cartTotal) : "A consultar"}
                 </span>
@@ -330,6 +346,9 @@ export default function CartPublic() {
 
             <p className="mt-3 text-[11px] leading-relaxed text-gray-500">
               Precios referenciales según cotización del día. El cobro final se procesa en Guaraníes (Gs.).
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+              Turistas extranjeros exentos de IVA presentando documento de identidad.
             </p>
 
             {/* Error de registro */}
