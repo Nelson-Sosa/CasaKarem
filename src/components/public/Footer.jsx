@@ -18,7 +18,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BRAND } from "../../config/brand";
 import BrandLogo from "../ui/BrandLogo";
-import { ParaguayFlag, ArgentinaFlag } from "../ui/CountryFlags";
+import { ParaguayFlag } from "../ui/CountryFlags";
 
 /* ── Iconos SVG oficiales ─────────────────────────────────────────── */
 
@@ -173,11 +173,8 @@ export default function Footer() {
                 </p>
                 <p className="flex items-center gap-1.5 text-gray-500">
                   <Truck className="h-3.5 w-3.5 shrink-0 text-[#9C7428]" />
-                  <span>Envíos a Paraguay y Argentina</span>
-                  <span className="inline-flex items-center gap-1">
-                    <ArgentinaFlag className="h-[10px] w-[15px] rounded-[1.5px] ring-1 ring-black/15" />
-                    <ParaguayFlag className="h-[10px] w-[15px] rounded-[1.5px] ring-1 ring-black/15" />
-                  </span>
+                  <span>Envíos a todo Paraguay</span>
+                  <ParaguayFlag className="h-[10px] w-[15px] rounded-[1.5px] ring-1 ring-black/15" />
                 </p>
               </div>
             </div>

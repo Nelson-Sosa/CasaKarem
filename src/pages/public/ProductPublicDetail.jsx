@@ -21,7 +21,6 @@ import FavoriteButton from "../../components/public/FavoriteButton";
 import AddToCartButton from "../../components/public/AddToCartButton";
 import PaymentMethods from "../../components/public/PaymentMethods";
 import ContimarketTermsModal, {
-  BancoContinentalLogo,
   ContimarketBadge,
 } from "../../components/public/ContimarketTermsModal";
 
@@ -374,9 +373,6 @@ export default function ProductPublicDetail() {
               </p>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-                <div className="flex h-8 items-center shrink-0">
-                  <BancoContinentalLogo />
-                </div>
                 <ContimarketBadge />
               </div>
 

@@ -14,10 +14,9 @@ const BANNERS = [
   },
   {
     id: 2,
-    src: "/electronica-1280.webp",
-    srcSet: "/electronica-640.webp 640w, /electronica-960.webp 960w, /electronica-1280.webp 1280w",
+    src: "/bannerElectronica.webp",
     alt: "Electrónica y Tecnología",
-    objectPositionClass: "object-[68%_center] md:object-[center_28%]",
+    objectPositionClass: "object-center",
     hasButton: false,
   },
 ];
