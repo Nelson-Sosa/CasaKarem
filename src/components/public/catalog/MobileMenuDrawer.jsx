@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronRight, ChevronDown, LayoutGrid, Menu } from "lucide-react";
-import { getIconForCategory } from "../../../utils/categoryIcons";
+import { X, ChevronRight, ChevronDown, Menu } from "lucide-react";
 
-function SidebarItem({ label, icon: Icon, isActive, onClick, accent, indent = false }) {
+function SidebarItem({ label, isActive, onClick, accent, indent = false }) {
   const activeClasses = isActive
     ? "bg-red-50 text-[#E30613] font-bold"
     : accent === "amber"
@@ -16,9 +14,8 @@ function SidebarItem({ label, icon: Icon, isActive, onClick, accent, indent = fa
       onClick={onClick}
       whileHover={{ x: 3 }}
       transition={{ duration: 0.15 }}
-      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-[13px] transition-colors ${activeClasses} ${indent ? "pl-10" : ""}`}
+      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-[13px] transition-colors ${activeClasses} ${indent ? "pl-8" : ""}`}
     >
-      <Icon className="h-4 w-4 shrink-0" />
       <span className="flex-1 truncate">{label}</span>
       <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-40" />
     </motion.button>
@@ -26,7 +23,6 @@ function SidebarItem({ label, icon: Icon, isActive, onClick, accent, indent = fa
 }
 
 export default function MobileMenuDrawer({ isOpen, onClose, categoriesGrouped = [], selectedCategory, onSelectCategory }) {
-  const navigate = useNavigate();
   const [expandedParent, setExpandedParent] = useState(null);
 
   useEffect(() => {
@@ -85,7 +81,6 @@ export default function MobileMenuDrawer({ isOpen, onClose, categoriesGrouped = 
             <div className="sidebar-scroll flex-1 overflow-y-auto py-2">
               <SidebarItem
                 label="Todas las categorías"
-                icon={LayoutGrid}
                 isActive={selectedCategory === "all"}
                 onClick={() => handleSelectCategory("all")}
               />
@@ -93,7 +88,6 @@ export default function MobileMenuDrawer({ isOpen, onClose, categoriesGrouped = 
               <div className="mx-4 my-1 border-t border-gray-100" />
 
               {categoriesGrouped.map((cat) => {
-                const Icon = getIconForCategory(cat.name);
                 const hasChildren = cat.subcategories && cat.subcategories.length > 0;
                 const isExpanded = expandedParent === cat.id;
 
@@ -111,7 +105,6 @@ export default function MobileMenuDrawer({ isOpen, onClose, categoriesGrouped = 
                             : "text-gray-600 hover:bg-red-50/60 hover:text-[#E30613]"
                         }`}
                       >
-                        <Icon className="h-4 w-4 shrink-0" />
                         <span className="flex-1 truncate">{cat.name}</span>
                         {!hasChildren && (
                           <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-40" />
@@ -144,19 +137,15 @@ export default function MobileMenuDrawer({ isOpen, onClose, categoriesGrouped = 
                           transition={{ duration: 0.2 }}
                           className="overflow-hidden bg-gray-50/60"
                         >
-                          {cat.subcategories.map((sub) => {
-                            const SubIcon = getIconForCategory(sub.name);
-                            return (
-                              <SidebarItem
-                                key={sub.id}
-                                label={sub.name}
-                                icon={SubIcon}
-                                isActive={selectedCategory === sub.name}
-                                onClick={() => handleSelectCategory(sub.name)}
-                                indent={true}
-                              />
-                            );
-                          })}
+                          {cat.subcategories.map((sub) => (
+                            <SidebarItem
+                              key={sub.id}
+                              label={sub.name}
+                              isActive={selectedCategory === sub.name}
+                              onClick={() => handleSelectCategory(sub.name)}
+                              indent={true}
+                            />
+                          ))}
                         </motion.div>
                       )}
                     </AnimatePresence>
