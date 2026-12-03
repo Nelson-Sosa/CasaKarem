@@ -790,6 +790,7 @@ export default function Pedidos() {
   const [currentPage, setCurrentPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("all");
   const [summary, setSummary] = useState(null);
+  const [realtimeConnected, setRealtimeConnected] = useState(false);
   
   // Nuevos filtros de la Etapa 1
   const [dateFrom, setDateFrom] = useState("");
@@ -805,46 +806,64 @@ export default function Pedidos() {
   const [cancelling, setCancelling] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const loadPedidos = useCallback(
-    async () => {
-      setLoading(true);
-      try {
-        const result = await pedidoService.getPedidos({
-          statusFilter,
-          dateFrom: dateFrom ? new Date(dateFrom) : null,
-          dateTo: dateTo ? new Date(dateTo + "T23:59:59.999") : null,
-          pageSize: PAGE_SIZE,
-          lastDoc: null, // Siempre cargar desde el inicio
-        });
-        setPedidos(result.pedidos);
-        setTotalCount(result.pedidos.length); // Guardamos el total
-      } catch (err) {
-        console.error("Error de Firestore:", err);
+  // ─────────────────────────────────────────────────────────────
+  // Real-time subscriptions
+  // ─────────────────────────────────────────────────────────────
+  
+  // Subscribe to pedidos list in real-time
+  useEffect(() => {
+    setLoading(true);
+    setRealtimeConnected(false);
+
+    const unsubscribe = pedidoService.subscribeToPedidos({
+      statusFilter,
+      dateFrom: dateFrom ? new Date(dateFrom) : null,
+      dateTo: dateTo ? new Date(dateTo + "T23:59:59.999") : null,
+      pageSize: 200, // Aumentado para soportar más pedidos
+      onUpdate: (newPedidos) => {
+        setPedidos(newPedidos);
+        setTotalCount(newPedidos.length);
+        setLoading(false);
+        setRealtimeConnected(true);
+      },
+      onError: (err) => {
+        console.error("Error en listener de pedidos:", err);
         const msg = err?.message || "";
         if (msg.includes("requires an index")) {
           toast.error("Se necesita crear un índice en Firebase. Revisá la consola del navegador.", { duration: 8000 });
         } else {
-          toast.error("Error al cargar los pedidos");
+          toast.error("Error al cargar los pedidos en tiempo real");
         }
-      } finally {
         setLoading(false);
+        setRealtimeConnected(false);
       }
-    },
-    [statusFilter, dateFrom, dateTo],
-  );
+    });
 
-  const loadSummary = useCallback(async () => {
-    try {
-      const s = await pedidoService.getPedidosSummary();
-      setSummary(s);
-    } catch (err) {
-      console.error("Error loading summary:", err);
-      setSummary(null);
-    }
-  }, []);
+    // Cleanup: unsubscribe when filters change or component unmounts
+    return () => unsubscribe();
+  }, [statusFilter, dateFrom, dateTo]);
 
-  useEffect(() => { loadPedidos(); }, [loadPedidos]);
-  useEffect(() => { loadSummary(); }, [loadSummary]);
+  // Subscribe to summary in real-time
+  useEffect(() => {
+    const unsubscribe = pedidoService.subscribeToPedidosSummary({
+      onUpdate: (newSummary) => {
+        setSummary(newSummary);
+        
+        // Optional: Show toast notification when new pending pedido arrives
+        if (summary && newSummary.pending > summary.pending) {
+          toast.success("Nuevo pedido recibido", {
+            icon: "📦",
+            duration: 4000,
+          });
+        }
+      },
+      onError: (err) => {
+        console.error("Error en listener de resumen:", err);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [summary]);
 
   // Reset página cuando cambian los filtros
   useEffect(() => {
@@ -924,9 +943,11 @@ export default function Pedidos() {
     }, 100);
   };
 
+  // Manual refresh function (maintained for compatibility, but not needed with real-time)
   function refresh() {
-    loadPedidos();
-    loadSummary();
+    // With real-time, this is essentially a no-op
+    // The data is already up to date
+    toast.success("Datos actualizados en tiempo real", { duration: 2000 });
   }
 
   function handleClearFilters() {
@@ -1041,9 +1062,20 @@ export default function Pedidos() {
         />
         <div className="flex items-center justify-end">
           <div className="flex gap-2">
+            {/* Real-time connection indicator */}
+            {realtimeConnected && (
+              <div className="flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs font-medium text-green-700">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
+                <span className="hidden sm:inline">Tiempo real</span>
+              </div>
+            )}
             <button
               onClick={refresh}
               className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+              title="Los datos se actualizan automáticamente en tiempo real"
             >
               <RefreshCw className="h-4 w-4" />
               <span className="hidden sm:inline">Actualizar</span>
@@ -1450,8 +1482,7 @@ export default function Pedidos() {
               ...prev,
               clientName: newClientName
             }));
-            // Recargar la lista completa
-            loadPedidos(true);
+            // No need to reload - real-time will update the list automatically
           }}
         />
       )}
@@ -1476,7 +1507,11 @@ export default function Pedidos() {
       {creating && (
         <CreatePedidoModal
           onClose={() => setCreating(false)}
-          onCreated={() => { setCreating(false); refresh(); }}
+          onCreated={() => { 
+            setCreating(false); 
+            // No need to refresh - real-time will update automatically
+            toast.success("Pedido creado. Actualizando...", { duration: 2000 });
+          }}
           userId={user?.uid}
         />
       )}

@@ -13,6 +13,7 @@ import {
   serverTimestamp,
   Timestamp,
   deleteDoc,
+  onSnapshot,
 } from "firebase/firestore";
 import { db } from "../firebase/firebaseConfig";
 import {
@@ -524,6 +525,154 @@ export async function getPedidosSummary() {
     inProgress: active.filter((p) => p.status === PEDIDO_STATUS.IN_PROGRESS).length,
     delivered: deliveredSnapshot.docs.length,
     total: active.length,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+//  REAL-TIME SUBSCRIPTIONS - onSnapshot listeners
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Subscribe to pedidos in real-time with filters.
+ * Returns unsubscribe function to stop listening.
+ * 
+ * @param {Object} options - Filter options
+ * @param {string} options.statusFilter - Filter by status ("all", "pending", etc.)
+ * @param {Date} options.dateFrom - Filter from date
+ * @param {Date} options.dateTo - Filter to date
+ * @param {number} options.pageSize - Limit results (default: 100)
+ * @param {Function} options.onUpdate - Callback when data changes
+ * @param {Function} options.onError - Callback on error
+ * @returns {Function} unsubscribe - Call to stop listening
+ */
+export function subscribeToPedidos({ 
+  statusFilter = null, 
+  dateFrom = null, 
+  dateTo = null,
+  pageSize = 100,
+  onUpdate,
+  onError 
+}) {
+  const constraints = [];
+
+  if (statusFilter && statusFilter !== "all") {
+    constraints.push(where("status", "==", statusFilter));
+  }
+
+  if (dateFrom) {
+    const ts = dateFrom instanceof Timestamp ? dateFrom : Timestamp.fromDate(dateFrom);
+    constraints.push(where("createdAt", ">=", ts));
+  }
+  
+  if (dateTo) {
+    const ts = dateTo instanceof Timestamp ? dateTo : Timestamp.fromDate(dateTo);
+    constraints.push(where("createdAt", "<=", ts));
+  }
+
+  constraints.push(orderBy("createdAt", "desc"));
+  constraints.push(limit(pageSize));
+
+  const q = query(collection(db, PEDIDOS_COLLECTION), ...constraints);
+
+  // Real-time listener
+  const unsubscribe = onSnapshot(
+    q,
+    (snapshot) => {
+      const pedidos = snapshot.docs.map((d) => ({ 
+        id: d.id, 
+        ...d.data() 
+      }));
+      
+      if (onUpdate) {
+        onUpdate(pedidos);
+      }
+    },
+    (error) => {
+      console.error("[subscribeToPedidos] Error:", error);
+      if (onError) {
+        onError(error);
+      }
+    }
+  );
+
+  return unsubscribe;
+}
+
+/**
+ * Subscribe to pedidos summary (dashboard cards) in real-time.
+ * 
+ * @param {Function} onUpdate - Callback with summary data
+ * @param {Function} onError - Callback on error
+ * @returns {Function} unsubscribe - Call to stop listening
+ */
+export function subscribeToPedidosSummary({ onUpdate, onError }) {
+  // Listen to active pedidos (pending + in_progress)
+  const activeQ = query(
+    collection(db, PEDIDOS_COLLECTION),
+    where("status", "in", [PEDIDO_STATUS.PENDING, PEDIDO_STATUS.IN_PROGRESS])
+  );
+
+  // Listen to delivered pedidos
+  const deliveredQ = query(
+    collection(db, PEDIDOS_COLLECTION),
+    where("status", "==", PEDIDO_STATUS.DELIVERED)
+  );
+
+  let activeCount = { pending: 0, inProgress: 0 };
+  let deliveredCount = 0;
+
+  // Subscribe to active pedidos
+  const unsubscribeActive = onSnapshot(
+    activeQ,
+    (snapshot) => {
+      const active = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      activeCount = {
+        pending: active.filter((p) => p.status === PEDIDO_STATUS.PENDING).length,
+        inProgress: active.filter((p) => p.status === PEDIDO_STATUS.IN_PROGRESS).length,
+      };
+
+      // Send updated summary
+      if (onUpdate) {
+        onUpdate({
+          pending: activeCount.pending,
+          inProgress: activeCount.inProgress,
+          delivered: deliveredCount,
+          total: activeCount.pending + activeCount.inProgress,
+        });
+      }
+    },
+    (error) => {
+      console.error("[subscribeToPedidosSummary] Active error:", error);
+      if (onError) onError(error);
+    }
+  );
+
+  // Subscribe to delivered pedidos
+  const unsubscribeDelivered = onSnapshot(
+    deliveredQ,
+    (snapshot) => {
+      deliveredCount = snapshot.docs.length;
+
+      // Send updated summary
+      if (onUpdate) {
+        onUpdate({
+          pending: activeCount.pending,
+          inProgress: activeCount.inProgress,
+          delivered: deliveredCount,
+          total: activeCount.pending + activeCount.inProgress,
+        });
+      }
+    },
+    (error) => {
+      console.error("[subscribeToPedidosSummary] Delivered error:", error);
+      if (onError) onError(error);
+    }
+  );
+
+  // Return combined unsubscribe function
+  return () => {
+    unsubscribeActive();
+    unsubscribeDelivered();
   };
 }
 
