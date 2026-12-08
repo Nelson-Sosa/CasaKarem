@@ -13,7 +13,7 @@ const BANNERS = [
     category: "Perfumes",
     buttonText: "Comprar Ahora",
     // Mobile sin cambios, desktop responsive
-    buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:bottom-[38%] md:top-auto lg:bottom-[36%] xl:bottom-[32%]",
+    buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:bottom-[38%] md:top-auto lg:bottom-[36%] xl:bottom-[28%] 2xl:bottom-[32%]",
     buttonClass:
       "rounded-lg bg-[#E30613] px-2.5 py-1 md:px-6 md:py-2.5 lg:px-8 lg:py-3.5 xl:px-9 text-[9px] md:text-sm lg:text-base font-bold uppercase tracking-wider text-white shadow-2xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
@@ -28,7 +28,7 @@ const BANNERS = [
     clickNavigatesToCategory: true,
     buttonText: "COMPRAR AHORA",
     // Mobile sin cambios, desktop responsive desde bottom
-    buttonWrapperClass: "left-[24%] -translate-x-1/2 top-[53%] md:left-[24%] md:bottom-[50%] md:top-auto lg:bottom-[48%] xl:bottom-[36%]",
+    buttonWrapperClass: "left-[24%] -translate-x-1/2 top-[53%] md:left-[24%] md:bottom-[50%] md:top-auto lg:bottom-[48%] xl:bottom-[32%] 2xl:bottom-[36%]",
     buttonClass:
       "whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2.5 lg:px-7 lg:py-3 xl:px-7 text-[11px] sm:text-xs md:text-sm lg:text-base font-bold uppercase tracking-wide text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
