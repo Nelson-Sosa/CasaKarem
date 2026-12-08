@@ -22,9 +22,9 @@ export default function PublicLayout() {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { user, logout } = useAuth();
-  const { currency, setCurrency } = useCurrency();
+  const { currency, setCurrency, rates } = useCurrency();
   const { categories, categoriesGrouped } = useCategories();
-  
+
   const [searchValue, setSearchValue] = useState(searchParams.get("q") || "");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -88,20 +88,20 @@ export default function PublicLayout() {
   const userInitial = user?.displayName
     ? user.displayName.charAt(0).toUpperCase()
     : user?.email
-    ? user.email.charAt(0).toUpperCase()
-    : "U";
-  
+      ? user.email.charAt(0).toUpperCase()
+      : "U";
+
   return (
     <div className="min-h-screen bg-background-secondary w-full max-w-full overflow-x-clip">
       <header className="sticky top-0 z-50 border-b border-border bg-white shadow-sm backdrop-blur-md w-full">
         <div className="relative mx-auto flex h-16 md:h-20 max-w-[1600px] items-center justify-between px-2 sm:px-3 md:px-6 lg:px-8 w-full">
-          
+
           <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4 min-w-0">
             <button
               onClick={() => setIsMenuOpen(true)}
               className="lg:hidden flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
             </button>
             <BrandLogo goldText />
           </div>
@@ -134,14 +134,14 @@ export default function PublicLayout() {
               <CurrencySelector />
             </div>
 
-            <Link 
+            <Link
               to="/catalogo/favoritos"
               className={`relative flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer ${isWishlistRoute ? 'bg-red-50 text-danger ring-1 ring-danger/20' : 'bg-gray-50 text-gray-600 hover:bg-red-50 hover:text-danger'}`}
             >
               <Heart className={`h-4 w-4 ${isWishlistRoute ? 'fill-danger/20' : ''}`} />
               <AnimatePresence>
                 {wishlistCount > 0 && (
-                  <motion.span 
+                  <motion.span
                     key={wishlistCount}
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
@@ -154,14 +154,14 @@ export default function PublicLayout() {
               </AnimatePresence>
             </Link>
 
-            <Link 
+            <Link
               to="/catalogo/carrito"
               className={`relative flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer ${isCartRoute ? 'bg-red-50 text-[#E30613] ring-1 ring-[#E30613]/20' : 'bg-gray-50 text-gray-600 hover:bg-red-50 hover:text-[#E30613]'}`}
             >
               <ShoppingCart className="h-4 w-4" />
               <AnimatePresence>
                 {cartCount > 0 && (
-                  <motion.span 
+                  <motion.span
                     key={cartCount}
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
@@ -173,7 +173,7 @@ export default function PublicLayout() {
                 )}
               </AnimatePresence>
             </Link>
-            
+
             {user ? (
               <div className="relative flex items-center gap-2" ref={userMenuRef}>
                 {/* Avatar con menú desplegable en móvil, botones visibles en desktop */}
@@ -269,50 +269,87 @@ export default function PublicLayout() {
       </header>
 
       {/* Navegación de Categorías Horizontal */}
-      <CategoryNavigation 
+      <CategoryNavigation
         categoriesGrouped={categoriesTree}
-        selectedCategory={currentCategory} 
+        selectedCategory={currentCategory}
         onSelectCategory={handleSelectCategory}
       />
 
       {/* Franja informativa debajo del nav de categorías */}
       <div className="w-full bg-[#F8F9FA] border-b border-[#E5E7EB] px-2 sm:px-3 py-2 text-center">
-        <div className="mx-auto flex max-w-[1600px] flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3">
+        <div className="mx-auto flex max-w-[1600px] flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3">
           {/* Texto principal */}
           <p className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wide text-[#374151]">
             <Tag className="h-3.5 w-3.5 shrink-0 text-[#E30613]" strokeWidth={2.2} />
             <span>Precios válidos exclusivamente para la tienda online</span>
           </p>
           {/* Separador solo en desktop */}
-          <span className="hidden sm:block text-[#D1D5DB] font-light select-none">|</span>
-          {/* Monedas aceptadas */}
-          <div className="flex items-center gap-1 sm:gap-2 flex-nowrap sm:flex-wrap justify-center max-w-full overflow-x-auto hide-scrollbar">
-            <span className="text-[10px] sm:text-xs text-[#6B7280] font-medium shrink-0">Aceptamos:</span>
-            {[
-              { code: "BRL", Flag: BrazilFlag,    label: "R$",  title: "Real brasileño" },
-              { code: "PYG", Flag: ParaguayFlag,  label: "₲",   title: "Guaraní paraguayo" },
-              { code: "ARS", Flag: ArgentinaFlag, label: "$",   title: "Peso argentino" },
-              { code: "USD", Flag: USFlag,        label: "USD", title: "Dólar estadounidense" },
-            ].map(({ code, Flag, label, title }) => {
-              const isSelected = currency === code;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  title={title}
-                  onClick={() => setCurrency(code)}
-                  aria-pressed={isSelected}
-                  className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold select-none shadow-sm transition-colors cursor-pointer lg:cursor-default ${
-                    isSelected
-                      ? "border-[#E30613] bg-red-50 text-[#E30613] ring-1 ring-[#E30613]/25 lg:border-[#E5E7EB] lg:bg-white lg:text-[#1F2937] lg:ring-0"
-                      : "bg-white border-[#E5E7EB] text-[#1F2937] max-lg:hover:border-gray-300"
-                  }`}
-                >
-                  <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+          <span className="hidden md:block text-[#D1D5DB] font-light select-none">|</span>
+          {/* Cotizaciones del día integradas en las cápsulas */}
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-nowrap sm:flex-wrap justify-center max-w-full overflow-x-auto hide-scrollbar">
+            <span className="text-[10px] sm:text-xs text-[#6B7280] font-medium shrink-0">
+              <span className="sm:hidden">1 US$:</span>
+              <span className="hidden sm:inline">Cotización (1 US$):</span>
+            </span>
+            {(() => {
+              const brlVal = Number(rates?.BRL || 0).toLocaleString("es-PY", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              });
+              const pygVal = Math.round(Number(rates?.USD || 0)).toLocaleString("es-PY");
+              const arsVal = Math.round(Number(rates?.ARS || 0)).toLocaleString("es-PY");
+
+              return [
+                {
+                  code: "BRL",
+                  Flag: BrazilFlag,
+                  mobileLabel: brlVal,
+                  desktopLabel: `R$ ${brlVal}`,
+                  title: `Real brasileño (1 USD = R$ ${brlVal})`,
+                },
+                {
+                  code: "PYG",
+                  Flag: ParaguayFlag,
+                  mobileLabel: pygVal,
+                  desktopLabel: `₲ ${pygVal}`,
+                  title: `Guaraní paraguayo (1 USD = Gs. ${pygVal})`,
+                },
+                {
+                  code: "ARS",
+                  Flag: ArgentinaFlag,
+                  mobileLabel: arsVal,
+                  desktopLabel: `$ ${arsVal}`,
+                  title: `Peso argentino (1 USD = ARS ${arsVal})`,
+                },
+                {
+                  code: "USD",
+                  Flag: USFlag,
+                  mobileLabel: "USD",
+                  desktopLabel: "1 USD",
+                  title: "Dólar estadounidense (moneda base)",
+                },
+              ].map(({ code, Flag, mobileLabel, desktopLabel, title }) => {
+                const isSelected = currency === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    title={title}
+                    onClick={() => setCurrency(code)}
+                    aria-pressed={isSelected}
+                    className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold select-none shadow-sm transition-colors cursor-pointer lg:cursor-default ${
+                      isSelected
+                        ? "border-[#E30613] bg-red-50 text-[#E30613] ring-1 ring-[#E30613]/25 lg:border-[#E5E7EB] lg:bg-white lg:text-[#1F2937] lg:ring-0"
+                        : "bg-white border-[#E5E7EB] text-[#1F2937] max-lg:hover:border-gray-300"
+                    }`}
+                  >
+                    <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />
+                    <span className="sm:hidden">{mobileLabel}</span>
+                    <span className="hidden sm:inline">{desktopLabel}</span>
+                  </button>
+                );
+              });
+            })()}
           </div>
         </div>
       </div>
