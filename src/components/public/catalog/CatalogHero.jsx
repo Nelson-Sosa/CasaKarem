@@ -12,9 +12,10 @@ const BANNERS = [
     hasButton: true,
     category: "Perfumes",
     buttonText: "Comprar Ahora",
-    buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:top-[61%] lg:left-[23.3%] lg:top-[60%] xl:left-[23.3%] xl:top-[68%]",
+    // Mobile sin cambios, desktop responsive
+    buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:bottom-[38%] md:top-auto lg:bottom-[36%] xl:bottom-[32%]",
     buttonClass:
-      "rounded-lg bg-[#E30613] px-2.5 py-1 md:px-8 md:py-3.5 lg:px-9 text-[9px] md:text-base font-bold uppercase tracking-wider text-white shadow-2xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
+      "rounded-lg bg-[#E30613] px-2.5 py-1 md:px-6 md:py-2.5 lg:px-8 lg:py-3.5 xl:px-9 text-[9px] md:text-sm lg:text-base font-bold uppercase tracking-wider text-white shadow-2xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
   {
     id: 2,
@@ -26,9 +27,10 @@ const BANNERS = [
     category: null,
     clickNavigatesToCategory: true,
     buttonText: "COMPRAR AHORA",
-    buttonWrapperClass: "left-[24%] -translate-x-1/2 top-[53%] md:left-[24%] md:top-[55%] xl:left-[24%] xl:top-[72%]",
+    // Mobile sin cambios, desktop responsive desde bottom
+    buttonWrapperClass: "left-[24%] -translate-x-1/2 top-[53%] md:left-[24%] md:bottom-[50%] md:top-auto lg:bottom-[48%] xl:bottom-[42%]",
     buttonClass:
-      "whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 sm:px-5 sm:py-2 md:px-7 md:py-3 text-[11px] sm:text-xs md:text-base font-bold uppercase tracking-wide text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
+      "whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2.5 lg:px-7 lg:py-3 xl:px-7 text-[11px] sm:text-xs md:text-sm lg:text-base font-bold uppercase tracking-wide text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
   {
     id: 3,
@@ -114,20 +116,38 @@ export default function CatalogHero() {
     >
       {/* Banners con AnimatePresence para transiciones suaves */}
       <AnimatePresence mode="wait">
-        <motion.img
-          key={currentBanner.id}
-          src={currentBanner.src}
-          srcSet={currentBanner.srcSet}
-          alt={currentBanner.alt}
-          width="1920"
-          height="1080"
-          fetchPriority="high"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-          className={`absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.02] ${currentBanner.fitClass || "object-cover"} ${currentBanner.objectPositionClass}`}
-        />
+        {currentBanner.id === 3 ? (
+          /* Banner 3 con background-image para notebook */
+          <motion.div
+            key={currentBanner.id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.02]"
+            style={{
+              backgroundImage: `url(${currentBanner.src})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center 14%',
+              backgroundRepeat: 'no-repeat',
+            }}
+          />
+        ) : (
+          <motion.img
+            key={currentBanner.id}
+            src={currentBanner.src}
+            srcSet={currentBanner.srcSet}
+            alt={currentBanner.alt}
+            width="1920"
+            height="1080"
+            fetchPriority="high"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className={`absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.02] ${currentBanner.fitClass || "object-cover"} ${currentBanner.objectPositionClass}`}
+          />
+        )}
       </AnimatePresence>
 
       {/* Overlay sutil */}
