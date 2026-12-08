@@ -287,9 +287,8 @@ export default function PublicLayout() {
           <span className="hidden md:block text-[#D1D5DB] font-light select-none">|</span>
           {/* Cotizaciones del día integradas en las cápsulas */}
           <div className="flex items-center gap-1 sm:gap-1.5 flex-nowrap sm:flex-wrap justify-center max-w-full overflow-x-auto hide-scrollbar">
-            <span className="text-[10px] sm:text-xs text-[#6B7280] font-medium shrink-0">
-              <span className="sm:hidden">1 US$:</span>
-              <span className="hidden sm:inline">Cotización (1 US$):</span>
+            <span className="hidden sm:inline text-xs text-[#6B7280] font-medium shrink-0">
+              Cotización:
             </span>
             {(() => {
               const brlVal = Number(rates?.BRL || 0).toLocaleString("es-PY", {
@@ -299,13 +298,13 @@ export default function PublicLayout() {
               const pygVal = Math.round(Number(rates?.USD || 0)).toLocaleString("es-PY");
               const arsVal = Math.round(Number(rates?.ARS || 0)).toLocaleString("es-PY");
 
-              return [
+              const items = [
                 {
-                  code: "BRL",
-                  Flag: BrazilFlag,
-                  mobileLabel: brlVal,
-                  desktopLabel: `R$ ${brlVal}`,
-                  title: `Real brasileño (1 USD = R$ ${brlVal})`,
+                  code: "USD",
+                  Flag: USFlag,
+                  mobileLabel: "1 USD",
+                  desktopLabel: "1 USD",
+                  title: "Dólar estadounidense (moneda base)",
                 },
                 {
                   code: "PYG",
@@ -315,38 +314,46 @@ export default function PublicLayout() {
                   title: `Guaraní paraguayo (1 USD = Gs. ${pygVal})`,
                 },
                 {
+                  code: "BRL",
+                  Flag: BrazilFlag,
+                  mobileLabel: brlVal,
+                  desktopLabel: `R$ ${brlVal}`,
+                  title: `Real brasileño (1 USD = R$ ${brlVal})`,
+                },
+                {
                   code: "ARS",
                   Flag: ArgentinaFlag,
                   mobileLabel: arsVal,
-                  desktopLabel: `$ ${arsVal}`,
+                  desktopLabel: `ARS ${arsVal}`,
                   title: `Peso argentino (1 USD = ARS ${arsVal})`,
                 },
-                {
-                  code: "USD",
-                  Flag: USFlag,
-                  mobileLabel: "USD",
-                  desktopLabel: "1 USD",
-                  title: "Dólar estadounidense (moneda base)",
-                },
-              ].map(({ code, Flag, mobileLabel, desktopLabel, title }) => {
+              ];
+
+              return items.map(({ code, Flag, mobileLabel, desktopLabel, title }, idx) => {
                 const isSelected = currency === code;
                 return (
-                  <button
-                    key={code}
-                    type="button"
-                    title={title}
-                    onClick={() => setCurrency(code)}
-                    aria-pressed={isSelected}
-                    className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold select-none shadow-sm transition-colors cursor-pointer lg:cursor-default ${
-                      isSelected
-                        ? "border-[#E30613] bg-red-50 text-[#E30613] ring-1 ring-[#E30613]/25 lg:border-[#E5E7EB] lg:bg-white lg:text-[#1F2937] lg:ring-0"
-                        : "bg-white border-[#E5E7EB] text-[#1F2937] max-lg:hover:border-gray-300"
-                    }`}
-                  >
-                    <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />
-                    <span className="sm:hidden">{mobileLabel}</span>
-                    <span className="hidden sm:inline">{desktopLabel}</span>
-                  </button>
+                  <div key={code} className="inline-flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      title={title}
+                      onClick={() => setCurrency(code)}
+                      aria-pressed={isSelected}
+                      className={`inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border px-1.5 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold select-none shadow-sm transition-colors cursor-pointer lg:cursor-default ${
+                        isSelected
+                          ? "border-[#E30613] bg-red-50 text-[#E30613] ring-1 ring-[#E30613]/25 lg:border-[#E5E7EB] lg:bg-white lg:text-[#1F2937] lg:ring-0"
+                          : "bg-white border-[#E5E7EB] text-[#1F2937] max-lg:hover:border-gray-300"
+                      }`}
+                    >
+                      <Flag className="h-[9px] w-[13.5px] sm:h-[12px] sm:w-[18px] rounded-[2px] ring-1 ring-black/15" />
+                      <span className="sm:hidden">{mobileLabel}</span>
+                      <span className="hidden sm:inline">{desktopLabel}</span>
+                    </button>
+                    {idx === 0 && (
+                      <span className="text-[11px] sm:text-xs font-semibold text-[#6B7280] select-none">
+                        =
+                      </span>
+                    )}
+                  </div>
                 );
               });
             })()}
