@@ -109,7 +109,7 @@ const FooterAccordion = ({ title, children, defaultOpen = false }) => {
         </div>
       </button>
       
-      <div className={`overflow-hidden transition-all duration-300 md:max-h-none md:!block ${isOpen ? 'max-h-96 pb-2.5 md:pb-3' : 'max-h-0'}`}>
+      <div className={`overflow-hidden transition-all duration-300 md:max-h-none md:!block ${isOpen ? 'max-h-[520px] pb-2.5 md:pb-3' : 'max-h-0'}`}>
         <div className="md:pt-4">
           {children}
         </div>
@@ -371,6 +371,19 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
+
+            {/* Reseña institucional (colapsada dentro del acordeón en móvil, equilibrada en desktop) */}
+            <div className="mt-3.5 rounded-xl border border-[#B88B35]/25 bg-[#FCF9F2]/75 p-3.5 space-y-2 text-xs leading-relaxed text-gray-600">
+              <p className="font-bold text-[#8F6820]">
+                Experiencia, confianza y calidad desde 1992.
+              </p>
+              <p>
+                Con más de 30 años de trayectoria en el rubro de la electrónica y 12 años de experiencia en perfumería, trabajamos ofreciendo productos 100% originales, con garantía y la calidad que nuestros clientes merecen.
+              </p>
+              <p>
+                Nuestro compromiso es brindar confianza, atención personalizada y productos de calidad, tanto para clientes mayoristas como minoristas.
+              </p>
+            </div>
           </FooterAccordion>
 
         </div>
