@@ -28,7 +28,7 @@ const BANNERS = [
     clickNavigatesToCategory: true,
     buttonText: "COMPRAR AHORA",
     // Mobile sin cambios, desktop responsive desde bottom
-    buttonWrapperClass: "left-[24%] -translate-x-1/2 top-[53%] md:left-[24%] md:bottom-[50%] md:top-auto lg:bottom-[48%] xl:bottom-[42%]",
+    buttonWrapperClass: "left-[24%] -translate-x-1/2 top-[53%] md:left-[24%] md:bottom-[50%] md:top-auto lg:bottom-[48%] xl:bottom-[36%]",
     buttonClass:
       "whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2.5 lg:px-7 lg:py-3 xl:px-7 text-[11px] sm:text-xs md:text-sm lg:text-base font-bold uppercase tracking-wide text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
