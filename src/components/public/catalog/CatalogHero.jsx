@@ -12,7 +12,7 @@ const BANNERS = [
     hasButton: true,
     category: "Perfumes",
     buttonText: "Comprar Ahora",
-    buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:top-[61%] xl:left-[23.3%] xl:top-[68%]",
+    buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:top-[61%] lg:left-[23.3%] lg:top-[60%] xl:left-[23.3%] xl:top-[68%]",
     buttonClass:
       "rounded-lg bg-[#E30613] px-2.5 py-1 md:px-8 md:py-3.5 lg:px-9 text-[9px] md:text-base font-bold uppercase tracking-wider text-white shadow-2xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
