@@ -30,6 +30,16 @@ const BANNERS = [
     buttonClass:
       "whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 sm:px-5 sm:py-2 md:px-7 md:py-3 text-[11px] sm:text-xs md:text-base font-bold uppercase tracking-wide text-white shadow-md transition-all hover:bg-red-700 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
   },
+  {
+    id: 3,
+    src: "/banner3.webp",
+    alt: "Casa Karem — Perfumes 100% Originales",
+    objectPositionClass: "object-center md:object-[center_14%]",
+    fitClass: "object-cover",
+    hasButton: false,
+    category: "Perfumes",
+    clickNavigatesToCategory: true,
+  },
 ];
 
 export default function CatalogHero() {
@@ -100,7 +110,7 @@ export default function CatalogHero() {
           ? handleCategoryClick(currentBanner.category, e)
           : handleScrollToCatalog()
       }
-      className="group relative flex w-full aspect-[16/9] md:aspect-auto md:h-[450px] lg:h-[550px] xl:h-[600px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border"
+      className="group relative flex w-full aspect-[16/9] md:aspect-auto md:h-[580px] lg:h-[650px] xl:h-[700px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border"
     >
       {/* Banners con AnimatePresence para transiciones suaves */}
       <AnimatePresence mode="wait">
