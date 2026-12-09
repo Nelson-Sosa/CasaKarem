@@ -334,9 +334,7 @@ export default function Catalog() {
               <p className="mt-1 text-xs sm:text-sm text-gray-500 font-normal">
                 {selectedCategory === "all"
                   ? "Explorá todos nuestros productos disponibles"
-                  : selectedCategoryData?.hasChildren
-                    ? `Productos con y sin subcategoría de ${selectedCategory}`
-                    : `Encontrá los mejores productos de ${selectedCategory}`}
+                  : `Encontrá los mejores productos de ${selectedCategory}`}
               </p>
             </div>
           </div>
