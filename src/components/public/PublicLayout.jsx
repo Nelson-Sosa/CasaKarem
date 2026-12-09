@@ -228,13 +228,13 @@ export default function PublicLayout() {
           <div className="hidden lg:flex flex-1 max-w-lg mx-8">
             <form onSubmit={handleSearchSubmit} className="relative flex w-full items-stretch overflow-hidden rounded-lg border-2 border-[#E30613] bg-white shadow-sm transition-all focus-within:shadow-md focus-within:border-[#c70510]">
               <div className="relative flex flex-1 items-center">
-                <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-gray-400" strokeWidth={2} />
+                <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-[#B88B35]" strokeWidth={2} />
                 <input
                   type="text"
-                  placeholder="Buscar productos"
+                  placeholder="¿Qué producto buscás?"
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value)}
-                  className="w-full bg-white py-2.5 pl-11 pr-3 text-[15px] text-gray-800 placeholder-gray-400 outline-none"
+                  className="w-full bg-white py-2.5 pl-11 pr-3 text-[15px] text-gray-800 placeholder-[#B88B35] placeholder:font-medium placeholder:italic outline-none"
                 />
               </div>
               <button
@@ -377,13 +377,13 @@ export default function PublicLayout() {
         <div className="mx-auto px-2 sm:px-3 md:px-6 pb-3 lg:hidden w-full max-w-full">
           <form onSubmit={handleSearchSubmit} className="relative flex w-full items-stretch overflow-hidden rounded-lg border-2 border-[#E30613] bg-white shadow-sm">
             <div className="relative flex flex-1 min-w-0 items-center">
-              <Search className="pointer-events-none absolute left-3.5 h-[17px] w-[17px] text-gray-400" strokeWidth={2} />
+              <Search className="pointer-events-none absolute left-3.5 h-[17px] w-[17px] text-[#B88B35]" strokeWidth={2} />
               <input
                 type="text"
-                placeholder="Buscar productos"
+                placeholder="¿Qué producto buscás?"
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
-                className="w-full min-w-0 bg-white py-2 pl-10 pr-3 text-[14px] text-gray-800 placeholder-gray-400 outline-none"
+                className="w-full min-w-0 bg-white py-2 pl-10 pr-3 text-[14px] text-gray-800 placeholder-[#B88B35] placeholder:font-medium placeholder:italic outline-none"
               />
             </div>
             <button
@@ -408,7 +408,7 @@ export default function PublicLayout() {
       <div className="w-full bg-[#F8F9FA] border-b border-[#E5E7EB] px-2 sm:px-3 py-2 text-center">
         <div className="mx-auto flex max-w-[1600px] flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3">
           {/* Texto principal */}
-          <p className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wide text-[#374151]">
+          <p className="flex items-center gap-1.5 text-sm sm:text-base font-semibold tracking-wide text-[#B88B35]">
             <Tag className="h-3.5 w-3.5 shrink-0 text-[#E30613]" strokeWidth={2.2} />
             <span>Precios válidos exclusivamente para la tienda online</span>
           </p>
