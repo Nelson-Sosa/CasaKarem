@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { User, LogOut, ShoppingCart, Heart, Search, LayoutDashboard, Tag, MapPin, Truck } from "lucide-react";
+import { User, LogOut, ShoppingCart, Heart, Search, LayoutDashboard, Tag, MapPin, Truck, FileText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect, Suspense } from "react";
 import { useCart } from "../../context/CartContext";
@@ -16,6 +16,13 @@ import { BrazilFlag, ParaguayFlag, ArgentinaFlag, USFlag } from "../ui/CountryFl
 import Footer from "./Footer";
 
 /* ── Iconos SVG oficiales para Topbar ─────────────────────────────────── */
+
+/** Facebook – logo oficial relleno */
+const FacebookIcon = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+  </svg>
+);
 
 /** Instagram – logo oficial relleno */
 const InstagramIcon = ({ size = 16 }) => (
@@ -114,17 +121,51 @@ export default function PublicLayout() {
       {/* TOPBAR - Barra de anuncios superior (solo Desktop/Notebook)                */}
       {/* ============================================================================ */}
       <div className="hidden lg:block bg-[#E30613] text-white">
-        <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between">
+        <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-start gap-6">
           
-          {/* Mensaje de envíos - Centrado */}
-          <div className="flex-1 flex items-center justify-center gap-2 text-sm font-medium">
+          {/* Mensaje de envíos - Izquierda */}
+          <div className="flex items-center gap-2 text-sm font-medium">
             <Truck className="h-4 w-4" />
             <span>Envíos a todo Paraguay</span>
             <ParaguayFlag className="h-3 w-5 rounded-sm ring-1 ring-white/20" />
           </div>
 
-          {/* Redes sociales - Esquina derecha */}
+          {/* Botones CTA - Centro-izquierda */}
           <div className="flex items-center gap-2">
+            {/* Ofertas */}
+            <Link
+              to="/catalogo#ofertas"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all active:scale-95"
+            >
+              <Tag className="h-4 w-4" />
+              <span>Ofertas</span>
+            </Link>
+
+            {/* Presupuesto */}
+            <a
+              href="https://wa.me/595987158146?text=Hola,%20quiero%20solicitar%20un%20presupuesto"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all active:scale-95"
+            >
+              <FileText className="h-4 w-4" />
+              <span>Presupuesto</span>
+            </a>
+          </div>
+
+          {/* Redes sociales - Derecha absoluta */}
+          <div className="ml-auto flex items-center gap-2">
+            {/* Facebook */}
+            <a
+              href="https://www.facebook.com/casakaremsrl?mibextid=wwXIfr&rdid=plIShMkTr1uLOelm&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1GxMUZMXzx%2F%3Fmibextid%3DwwXIfr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:bg-white/20 hover:scale-110 active:scale-95"
+              aria-label="Seguinos en Facebook"
+            >
+              <FacebookIcon size={14} />
+            </a>
+
             {/* Instagram */}
             <a
               href="https://www.instagram.com/casakaremsrl?dmpr=enF2dWY3bjI1cXZ5&utm_source=qr"
