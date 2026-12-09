@@ -409,7 +409,7 @@ export default function Catalog() {
 
         {/* Loading Skeletons */}
         {loading && (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {Array.from({ length: 10 }).map((_, i) => (
               <div key={i} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-border">
                 <div className="aspect-square animate-pulse bg-gray-100" />
@@ -463,7 +463,7 @@ export default function Catalog() {
         {/* Product grid */}
         {!loading && displayProducts.length > 0 && (
           <>
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
               {displayProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

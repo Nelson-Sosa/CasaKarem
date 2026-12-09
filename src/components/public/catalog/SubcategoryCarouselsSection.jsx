@@ -32,8 +32,8 @@ function SubcategoryCarouselsSectionBase({
       return <Sparkles className="h-4 w-4 text-yellow-500" />;
     }
     
-    // Icono por defecto
-    return <Package className="h-4 w-4 text-gray-500" />;
+    // Sin icono por defecto
+    return null;
   };
 
   return (

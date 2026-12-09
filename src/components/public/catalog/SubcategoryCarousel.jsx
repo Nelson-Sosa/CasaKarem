@@ -76,7 +76,7 @@ function SubcategoryCarouselBase({
         {/* Scroll container */}
         <div
           ref={scrollContainerRef}
-          className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth sm:gap-6"
+          className="grid auto-cols-[50%] grid-flow-col gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth sm:gap-6 md:auto-cols-[33.333%] lg:auto-cols-[25%] xl:auto-cols-[20%] 2xl:auto-cols-[16.666%]"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",
@@ -85,7 +85,7 @@ function SubcategoryCarouselBase({
           {products.map((product) => (
             <div
               key={product.id}
-              className="snap-start shrink-0 w-[calc((100vw-3rem)/2)] sm:w-[calc((100vw-4rem)/3)] md:w-[calc((100vw-5rem)/3)] lg:w-[calc((100vw-6rem)/4)] xl:w-[calc((100vw-7rem)/5)]"
+              className="snap-start"
             >
               <ProductCard product={product} />
             </div>
