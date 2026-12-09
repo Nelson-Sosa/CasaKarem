@@ -88,7 +88,7 @@ const BANNERS = [
     // Estilo limpio y minimalista - Fondo blanco con texto negro elegante
     // Tamaño reducido y más discreto
     buttonClass:
-      "whitespace-nowrap rounded-md bg-white/95 backdrop-blur-sm border border-gray-200/50 px-4 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2 lg:px-7 lg:py-2.5 text-[10px] sm:text-xs md:text-sm lg:text-sm font-semibold uppercase tracking-wide text-gray-900 shadow-lg transition-all hover:bg-white hover:shadow-xl hover:scale-[1.03] hover:border-gray-300 active:scale-[0.97] cursor-pointer",
+      "whitespace-nowrap rounded-md bg-white/95 backdrop-blur-sm border border-gray-200/50 px-3 py-1 sm:px-4 sm:py-1.5 md:px-5 md:py-1.5 lg:px-6 lg:py-2 text-[9px] sm:text-[10px] md:text-xs lg:text-xs font-semibold uppercase tracking-wide text-gray-900 shadow-lg transition-all hover:bg-white hover:shadow-xl hover:scale-[1.03] hover:border-gray-300 active:scale-[0.97] cursor-pointer",
   },
   {
     // ============================================================================
@@ -148,7 +148,7 @@ const BANNERS = [
     // Fondo blanco semi-transparente con glassmorphism
     // Tamaño compacto que no compite con la imagen
     buttonClass:
-      "whitespace-nowrap rounded-md bg-white/95 backdrop-blur-sm border border-gray-200/50 px-4 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2 lg:px-7 lg:py-2.5 text-[10px] sm:text-xs md:text-sm lg:text-sm font-semibold uppercase tracking-wide text-gray-900 shadow-lg transition-all hover:bg-white hover:shadow-xl hover:scale-[1.03] hover:border-gray-300 active:scale-[0.97] cursor-pointer",
+      "whitespace-nowrap rounded-md bg-white/95 backdrop-blur-sm border border-gray-200/50 px-3 py-1 sm:px-4 sm:py-1.5 md:px-5 md:py-1.5 lg:px-6 lg:py-2 text-[9px] sm:text-[10px] md:text-xs lg:text-xs font-semibold uppercase tracking-wide text-gray-900 shadow-lg transition-all hover:bg-white hover:shadow-xl hover:scale-[1.03] hover:border-gray-300 active:scale-[0.97] cursor-pointer",
   },
 ];
 

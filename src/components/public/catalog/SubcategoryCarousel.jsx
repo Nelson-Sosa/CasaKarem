@@ -73,10 +73,10 @@ function SubcategoryCarouselBase({
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        {/* Scroll container */}
+        {/* Scroll container - Anchos ajustados para coincidir EXACTAMENTE con el grid principal */}
         <div
           ref={scrollContainerRef}
-          className="grid auto-cols-[50%] grid-flow-col gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth sm:gap-6 md:auto-cols-[33.333%] lg:auto-cols-[25%] xl:auto-cols-[20%] 2xl:auto-cols-[16.666%]"
+          className="grid auto-cols-[calc(50%-0.5rem)] grid-flow-col gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth sm:auto-cols-[calc(50%-0.75rem)] sm:gap-6 md:auto-cols-[calc(33.333%-1rem)] lg:auto-cols-[calc(25%-1.125rem)] xl:auto-cols-[calc(20%-1.2rem)] 2xl:auto-cols-[calc(16.666%-1.25rem)]"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",
@@ -85,7 +85,7 @@ function SubcategoryCarouselBase({
           {products.map((product) => (
             <div
               key={product.id}
-              className="snap-start"
+              className="snap-start w-full"
             >
               <ProductCard product={product} />
             </div>
