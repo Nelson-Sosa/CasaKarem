@@ -12,6 +12,7 @@ import FeaturedProducts from "../../components/public/catalog/FeaturedProducts";
 import FeaturedOffers from "../../components/public/catalog/FeaturedOffers";
 import BestSellers from "../../components/public/catalog/BestSellers";
 import SubcategoryCarouselsSection from "../../components/public/catalog/SubcategoryCarouselsSection";
+import FilterSidebar from "../../components/public/catalog/filters/FilterSidebar";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Más recientes", field: "createdAt", direction: "desc" },
@@ -24,7 +25,7 @@ const PRODUCTS_PER_PAGE = 20;
 
 export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { toPYG } = useCurrency();
+  const { toPYG, currency } = useCurrency();
   const [allProducts, setAllProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [categoriesGrouped, setCategoriesGrouped] = useState([]);
@@ -36,6 +37,15 @@ export default function Catalog() {
   const [sort, setSort] = useState("newest");
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+
+  // ✅ NUEVO: Estados para filtros avanzados (solo PERFUMES)
+  const [advancedFilters, setAdvancedFilters] = useState({
+    priceMin: undefined,
+    priceMax: undefined,
+    brands: [],
+    types: []
+  });
+  const [showFilterSidebar, setShowFilterSidebar] = useState(false);
 
   // Referencias para evitar scroll en el montaje inicial
   const prevSearch = useRef(searchParams.get("q") || "");
@@ -58,9 +68,10 @@ export default function Catalog() {
       prevCategory.current = currentCategory;
       
       setTimeout(() => {
-        const resultsSection = document.getElementById("catalogo-completo");
+        // Scrollear directamente a "Todos los productos" (saltando subcategorías)
+        const resultsSection = document.getElementById("todos-los-productos");
         if (resultsSection) {
-          resultsSection.scrollIntoView({ behavior: "smooth" });
+          resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 100);
     }
@@ -76,6 +87,15 @@ export default function Catalog() {
   const handleSelectCategory = (cat) => {
     setSelectedCategory(cat);
     setCurrentPage(1); // Reset a página 1 al cambiar categoría
+    
+    // ✅ NUEVO: Limpiar filtros avanzados al cambiar de categoría
+    setAdvancedFilters({
+      priceMin: undefined,
+      priceMax: undefined,
+      brands: [],
+      types: []
+    });
+    
     if (cat === "all") {
       searchParams.delete("category");
     } else {
@@ -141,6 +161,55 @@ export default function Catalog() {
       );
     }
 
+    // ✅ NUEVO: Aplicar filtros avanzados (solo para PERFUMES)
+    const isPerfumesCategory = selectedCategory.toLowerCase() === 'perfumes' || 
+                               result.some(p => p.categoryName?.toLowerCase() === 'perfumes');
+    
+    if (isPerfumesCategory) {
+      // Filtro de rango de precio
+      if (advancedFilters.priceMin !== undefined || advancedFilters.priceMax !== undefined) {
+        result = result.filter(product => {
+          const price = toPYG(product.salePrice, product.priceCurrency);
+          const min = advancedFilters.priceMin !== undefined ? toPYG(advancedFilters.priceMin, currency) : 0;
+          const max = advancedFilters.priceMax !== undefined ? toPYG(advancedFilters.priceMax, currency) : Infinity;
+          
+          return price >= min && price <= max;
+        });
+      }
+
+      // Filtro por marcas
+      if (advancedFilters.brands && advancedFilters.brands.length > 0) {
+        result = result.filter(product => {
+          // Buscar marca en especificaciones
+          let productBrand = 'Sin marca';
+          
+          if (product.specifications && Array.isArray(product.specifications)) {
+            const brandSpec = product.specifications.find(
+              spec => spec.name && spec.name.toLowerCase() === 'marca'
+            );
+            
+            if (brandSpec && brandSpec.value && brandSpec.value.trim()) {
+              productBrand = brandSpec.value.trim();
+            }
+          }
+          
+          // Fallback a product.brand si existe
+          if (productBrand === 'Sin marca' && product.brand) {
+            productBrand = product.brand;
+          }
+          
+          return advancedFilters.brands.includes(productBrand);
+        });
+      }
+
+      // Filtro por tipos (subcategorías)
+      if (advancedFilters.types && advancedFilters.types.length > 0) {
+        result = result.filter(product => 
+          advancedFilters.types.includes(product.subcategoryName || 'Sin clasificar')
+        );
+      }
+    }
+
     // Ordenar según la opción seleccionada
     const sortOption = SORT_OPTIONS.find(opt => opt.value === sort) || SORT_OPTIONS[0];
     
@@ -173,7 +242,7 @@ export default function Catalog() {
     });
 
     return result;
-  }, [allProducts, search, selectedCategory, sort, toPYG]);
+  }, [allProducts, search, selectedCategory, sort, toPYG, advancedFilters, currency]);
 
   // ✅ Detectar si la categoría seleccionada es una categoría padre con subcategorías
   const selectedCategoryData = useMemo(() => {
@@ -219,7 +288,7 @@ export default function Catalog() {
   // Reset página cuando cambian los filtros
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedCategory, sort]);
+  }, [search, selectedCategory, sort, advancedFilters]);
 
   // Calcular paginación
   const totalPages = Math.ceil(filtered.length / PRODUCTS_PER_PAGE);
@@ -259,15 +328,21 @@ export default function Catalog() {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
     
-    // Scroll suave al inicio del catálogo
+    // Scroll suave al inicio del grid de productos (no a subcategorías)
     setTimeout(() => {
-      const catalogSection = document.getElementById("catalogo-completo");
+      const catalogSection = document.getElementById("todos-los-productos");
       if (catalogSection) {
         catalogSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }, 100);
   };
   const hasActiveFilters = search.trim() !== "" || selectedCategory !== "all";
+
+  // ✅ NUEVO: Detectar si estamos en categoría PERFUMES para mostrar filtros avanzados
+  const showAdvancedFilters = selectedCategory.toLowerCase() === 'perfumes' || 
+                              allProducts.some(p => p.categoryName?.toLowerCase() === 'perfumes' && 
+                                                   (selectedCategory === 'all' || 
+                                                    p.categoryName?.toLowerCase() === selectedCategory.toLowerCase()));
 
   const quickviewId = searchParams.get("quickview");
   const quickviewProduct = useMemo(() => {
@@ -305,6 +380,35 @@ export default function Catalog() {
           />
         )}
         
+        {/* Layout con Sidebar de Filtros (solo para PERFUMES en desktop) */}
+        <div className={`${showAdvancedFilters ? 'lg:flex lg:gap-6' : ''}`}>
+          
+          {/* ✅ NUEVO: Sidebar de Filtros (Desktop - Solo PERFUMES) */}
+          {showAdvancedFilters && (
+            <div className="hidden lg:block">
+              <FilterSidebar
+                isOpen={true}
+                onClose={() => {}}
+                currency={currency}
+                products={allProducts.filter(p => 
+                  selectedCategory === 'all' ? 
+                    p.categoryName?.toLowerCase() === 'perfumes' : 
+                    (p.categoryName?.toLowerCase() === selectedCategory.toLowerCase() || 
+                     p.subcategoryName?.toLowerCase() === selectedCategory.toLowerCase())
+                )}
+                filters={advancedFilters}
+                onFiltersChange={setAdvancedFilters}
+                isMobile={false}
+              />
+            </div>
+          )}
+
+          {/* Contenedor principal del catálogo */}
+          <div className="flex-1 space-y-4 sm:space-y-6">
+        
+        {/* ✅ ID para scroll automático - Ir directamente a grid de productos */}
+        <div id="todos-los-productos" className="scroll-mt-24" />
+        
         {/* Cabecera Boutique Minimalista */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-gray-100">
           
@@ -341,13 +445,34 @@ export default function Catalog() {
 
           {/* Lado derecho: Botón mobile Filtros / Selector desktop Ordenar por */}
           <div className="flex items-center gap-2.5 self-end sm:self-auto shrink-0">
-            {/* Mobile: botón filtros */}
+            {/* Mobile: botón filtros avanzados (solo PERFUMES) */}
+            {showAdvancedFilters && (
+              <button
+                onClick={() => setShowFilterSidebar(true)}
+                className="flex items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-xs ring-1 ring-border transition-all hover:border-[#B88B35]/50 hover:bg-[#FCF9F2]/50 hover:text-gray-900 lg:hidden"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-[#8F6820]" />
+                <span>Filtros</span>
+                {(advancedFilters.brands?.length > 0 || 
+                  advancedFilters.types?.length > 0 || 
+                  advancedFilters.priceMin !== undefined || 
+                  advancedFilters.priceMax !== undefined) && (
+                  <span className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#E30613] text-xs font-bold text-white">
+                    {(advancedFilters.priceMin !== undefined || advancedFilters.priceMax !== undefined ? 1 : 0) +
+                     (advancedFilters.brands?.length || 0) +
+                     (advancedFilters.types?.length || 0)}
+                  </span>
+                )}
+              </button>
+            )}
+            
+            {/* Mobile: botón ordenar */}
             <button
               onClick={() => setShowFilters(true)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-xs ring-1 ring-border transition-all hover:border-[#B88B35]/50 hover:bg-[#FCF9F2]/50 hover:text-gray-900 lg:hidden"
+              className={`flex items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-xs ring-1 ring-border transition-all hover:border-[#B88B35]/50 hover:bg-[#FCF9F2]/50 hover:text-gray-900 ${showAdvancedFilters ? '' : 'lg:hidden'}`}
             >
-              <SlidersHorizontal className="h-4 w-4 text-[#8F6820]" />
-              <span>Filtros y orden</span>
+              <ArrowUpDown className="h-4 w-4 text-[#8F6820]" />
+              <span>Ordenar</span>
             </button>
 
             {/* Desktop: selector Ordenar por con ícono elegante */}
@@ -409,7 +534,11 @@ export default function Catalog() {
 
         {/* Loading Skeletons */}
         {loading && (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+          <div className={`grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 ${
+            showAdvancedFilters 
+              ? 'lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' 
+              : 'lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'
+          }`}>
             {Array.from({ length: 10 }).map((_, i) => (
               <div key={i} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-border">
                 <div className="aspect-square animate-pulse bg-gray-100" />
@@ -463,7 +592,11 @@ export default function Catalog() {
         {/* Product grid */}
         {!loading && displayProducts.length > 0 && (
           <>
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            <div className={`grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 ${
+              showAdvancedFilters 
+                ? 'lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' 
+                : 'lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'
+            }`}>
               {displayProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -548,6 +681,29 @@ export default function Catalog() {
                 return next;
               });
             }} 
+          />
+        )}
+        
+          </div>
+          {/* Fin del contenedor principal del catálogo */}
+        </div>
+        {/* Fin del layout con sidebar */}
+
+        {/* ✅ NUEVO: Drawer de Filtros (Mobile - Solo PERFUMES) */}
+        {showAdvancedFilters && (
+          <FilterSidebar
+            isOpen={showFilterSidebar}
+            onClose={() => setShowFilterSidebar(false)}
+            currency={currency}
+            products={allProducts.filter(p => 
+              selectedCategory === 'all' ? 
+                p.categoryName?.toLowerCase() === 'perfumes' : 
+                (p.categoryName?.toLowerCase() === selectedCategory.toLowerCase() || 
+                 p.subcategoryName?.toLowerCase() === selectedCategory.toLowerCase())
+            )}
+            filters={advancedFilters}
+            onFiltersChange={setAdvancedFilters}
+            isMobile={true}
           />
         )}
       </div>
