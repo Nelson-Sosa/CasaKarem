@@ -14,6 +14,7 @@ import BrandLogo from "../ui/BrandLogo";
 import CurrencySelector from "./CurrencySelector";
 import { BrazilFlag, ParaguayFlag, ArgentinaFlag, USFlag } from "../ui/CountryFlags";
 import Footer from "./Footer";
+import QuoteRequestModal from "./QuoteRequestModal";
 
 /* ── Iconos SVG oficiales para Topbar ─────────────────────────────────── */
 
@@ -51,6 +52,7 @@ export default function PublicLayout() {
   const [searchValue, setSearchValue] = useState(searchParams.get("q") || "");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const userMenuRef = useRef(null);
 
   const isWishlistRoute = location.pathname.includes("/favoritos");
@@ -142,15 +144,13 @@ export default function PublicLayout() {
             </Link>
 
             {/* Presupuesto */}
-            <a
-              href="https://wa.me/595987158146?text=Hola,%20quiero%20solicitar%20un%20presupuesto"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              onClick={() => setIsQuoteModalOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all active:scale-95"
             >
               <FileText className="h-4 w-4" />
               <span>Presupuesto</span>
-            </a>
+            </button>
           </div>
 
           {/* Redes sociales - Derecha absoluta */}
@@ -486,6 +486,12 @@ export default function PublicLayout() {
       <WhatsappFloat />
 
       <Footer />
+
+      {/* Modal de Presupuesto Mayorista */}
+      <QuoteRequestModal 
+        isOpen={isQuoteModalOpen} 
+        onClose={() => setIsQuoteModalOpen(false)} 
+      />
 
       <MobileMenuDrawer
         isOpen={isMenuOpen}
