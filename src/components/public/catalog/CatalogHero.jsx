@@ -81,9 +81,10 @@ const BANNERS = [
     // Posición del botón CTA - Centrado horizontalmente, desde bottom:
     // Mobile: 10% desde abajo
     // MD: 12% desde abajo
-    // LG: 10% desde abajo (AJUSTADO - más bajo para no tapar "INTENSIDAD" en notebook)
-    // XL: 16% desde abajo (monitores grandes)
-    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[10%] md:bottom-[12%] lg:bottom-[10%] xl:bottom-[16%]",
+    // LG: 10% desde abajo (notebooks 1024-1279px)
+    // XL: 7% desde abajo (notebooks 1280-1535px - específico para 1366x768 - SUBIDO)
+    // 2XL: 16% desde abajo (monitores grandes 1536px+)
+    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[10%] md:bottom-[12%] lg:bottom-[10%] xl:bottom-[7%] 2xl:bottom-[16%]",
     
     // Estilo limpio y minimalista - Fondo blanco con texto negro elegante
     // Tamaño reducido y más discreto
@@ -139,10 +140,10 @@ const BANNERS = [
     // Mobile: 8% desde abajo (evita quedar tapado en pantallas pequeñas)
     // SM: 10% desde abajo
     // MD: 12% desde abajo
-    // LG: 10% desde abajo (AJUSTADO - más bajo para no tapar texto "INTENSIDAD" en notebook)
-    // XL: 15% desde abajo (monitores grandes)
-    // 2XL: 16% desde abajo (monitores 22"+)
-    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[8%] sm:bottom-[10%] md:bottom-[12%] lg:bottom-[10%] xl:bottom-[15%] 2xl:bottom-[16%]",
+    // LG: 10% desde abajo (notebooks pequeños 1024-1279px)
+    // XL: 7% desde abajo (notebooks medianos 1280-1535px - específico para 1366x768 - SUBIDO)
+    // 2XL: 16% desde abajo (monitores 22"+ 1536px+)
+    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[8%] sm:bottom-[10%] md:bottom-[12%] lg:bottom-[10%] xl:bottom-[7%] 2xl:bottom-[16%]",
     
     // Estilo limpio, minimalista y elegante
     // Fondo blanco semi-transparente con glassmorphism
