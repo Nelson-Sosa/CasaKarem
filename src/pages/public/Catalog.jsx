@@ -121,12 +121,12 @@ export default function Catalog() {
 
     const q = search.trim().toLowerCase();
 
-    // Filtrar por categoría
+    // Filtrar por categoría (case-insensitive para mayor compatibilidad)
     if (selectedCategory !== "all") {
       result = result.filter(
         (p) =>
-          p.subcategoryName === selectedCategory ||
-          p.categoryName === selectedCategory
+          p.subcategoryName?.toLowerCase() === selectedCategory.toLowerCase() ||
+          p.categoryName?.toLowerCase() === selectedCategory.toLowerCase()
       );
     }
 

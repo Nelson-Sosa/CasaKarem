@@ -10,7 +10,7 @@ const BANNERS = [
     alt: "Perfumería de Lujo Casa Karem",
     objectPositionClass: "object-center lg:object-[center_45%] xl:object-[center_50%]",
     hasButton: true,
-    category: "Perfumes",
+    category: "PERFUMES",
     buttonText: "Comprar Ahora",
     // Mobile sin cambios, desktop responsive
     buttonWrapperClass: "left-[23.6%] -translate-x-1/2 top-[59%] md:left-[23.3%] md:bottom-[38%] md:top-auto lg:bottom-[36%] xl:bottom-[32%]",
@@ -39,8 +39,56 @@ const BANNERS = [
     objectPositionClass: "object-center md:object-[center_14%] xl:object-center",
     fitClass: "object-cover xl:object-contain xl:bg-black",
     hasButton: false,
-    category: "Perfumes",
+    category: "PERFUMES",
     clickNavigatesToCategory: true,
+  },
+  {
+    // ============================================================================
+    // BANNER 4: Jean Paul Gaultier Le Male Collection
+    // ============================================================================
+    // Especificaciones técnicas:
+    // - Imagen: 1920x1080px (16:9) - banner3Perfumes.webp
+    // - 100% Responsivo: móviles, notebooks, monitores 22"+
+    // - Mobile: object-position enfoca las 4 fragancias centrales (35%-40%)
+    // - Desktop: centrado perfecto (center center)
+    // - Altura mínima en móvil para evitar que se vea diminuto
+    // - Carga optimizada con srcset para diferentes resoluciones
+    // ============================================================================
+    id: 4,
+    src: "/banner3Perfumes.webp",
+    
+    // Carga responsiva: versión optimizada según viewport
+    srcSet: "/banner3Perfumes.webp 1920w, /banner3Perfumes.webp 800w",
+    sizes: "(max-width: 768px) 800px, 1920px",
+    
+    alt: "Casa Karem - Colección Jean Paul Gaultier Le Male - Perfumería de Lujo",
+    
+    // Posicionamiento adaptativo por breakpoint:
+    // Mobile (< 640px): center 35% - Enfoca las 4 fragancias, oculta márgenes vacíos
+    // Small (640-1023px): center 40% - Ajuste intermedio
+    // Notebook/Desktop (≥ 1024px): center center - Centrado perfecto
+    objectPositionClass: "object-[center_35%] sm:object-[center_40%] md:object-center lg:object-center xl:object-center",
+    
+    // object-cover: Cubre todo el contenedor sin deformarse
+    fitClass: "object-cover",
+    
+    // Interacción: Botón CTA + Click en banner lleva a categoría Perfumes
+    hasButton: true,
+    category: "PERFUMES",
+    clickNavigatesToCategory: true,
+    buttonText: "VER COLECCIÓN",
+    
+    // Posición del botón CTA - Centrado horizontalmente, desde bottom:
+    // Mobile: 10% desde abajo
+    // MD: 12% desde abajo
+    // LG: 14% desde abajo
+    // XL: 16% desde abajo (monitores grandes)
+    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[10%] md:bottom-[12%] lg:bottom-[14%] xl:bottom-[16%]",
+    
+    // Estilo limpio y minimalista - Fondo blanco con texto negro elegante
+    // Tamaño reducido y más discreto
+    buttonClass:
+      "whitespace-nowrap rounded-md bg-white/95 backdrop-blur-sm border border-gray-200/50 px-4 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2 lg:px-7 lg:py-2.5 text-[10px] sm:text-xs md:text-sm lg:text-sm font-semibold uppercase tracking-wide text-gray-900 shadow-lg transition-all hover:bg-white hover:shadow-xl hover:scale-[1.03] hover:border-gray-300 active:scale-[0.97] cursor-pointer",
   },
 ];
 
