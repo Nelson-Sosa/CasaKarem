@@ -12,7 +12,8 @@ import {
   Truck,
   ChevronDown,
   ChevronUp,
-  X
+  X,
+  Tag
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -291,6 +292,15 @@ export default function Footer() {
                   className="group flex items-center gap-2 text-sm text-gray-700 font-medium transition-all hover:text-[#9C7428] hover:translate-x-1 duration-150"
                 >
                   <Smartphone size={16} className="text-[#B88B35] shrink-0 transition-transform group-hover:scale-110" /> Productos
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/catalogo"
+                  onClick={handleNav("/catalogo", "ofertas")}
+                  className="group flex items-center gap-2 text-sm text-gray-700 font-medium transition-all hover:text-[#9C7428] hover:translate-x-1 duration-150"
+                >
+                  <Tag size={16} className="text-[#B88B35] shrink-0 transition-transform group-hover:scale-110" /> Ofertas
                 </Link>
               </li>
               <li>
