@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { User, LogOut, ShoppingCart, Heart, Search, LayoutDashboard, Tag } from "lucide-react";
+import { User, LogOut, ShoppingCart, Heart, Search, LayoutDashboard, Tag, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect, Suspense } from "react";
 import { useCart } from "../../context/CartContext";
@@ -107,7 +107,7 @@ export default function PublicLayout() {
           </div>
 
           {/* Buscador central prominente (solo Desktop) */}
-          <div className="hidden lg:flex flex-1 max-w-xl mx-8">
+          <div className="hidden lg:flex flex-1 max-w-lg mx-8">
             <form onSubmit={handleSearchSubmit} className="relative flex w-full items-stretch overflow-hidden rounded-lg border-2 border-[#E30613] bg-white shadow-sm transition-all focus-within:shadow-md focus-within:border-[#c70510]">
               <div className="relative flex flex-1 items-center">
                 <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-gray-400" strokeWidth={2} />
@@ -133,6 +133,17 @@ export default function PublicLayout() {
             <div className="hidden lg:block">
               <CurrencySelector />
             </div>
+
+            {/* Botón de Ubicación (solo Desktop) */}
+            <button
+              type="button"
+              onClick={() => window.open('https://maps.app.goo.gl/3um24Kn7n49CH5bbA', '_blank', 'noopener,noreferrer')}
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-800 transition-colors cursor-pointer"
+              aria-label="Ver ubicación en Google Maps"
+            >
+              <MapPin className="h-4 w-4" />
+              <span className="text-sm font-medium">Ubicación</span>
+            </button>
 
             <Link
               to="/catalogo/favoritos"

@@ -200,7 +200,7 @@ export default function Footer() {
               <div className="mt-2 flex flex-col items-center md:items-start gap-1.5 text-xs sm:text-sm max-w-xs">
                 <p className="font-medium text-gray-700 leading-snug text-center md:text-left">
                   <DecorativeStar size={13} className="inline-block align-[-2px] mr-1.5" />
-                  <span>Tecnología que impacta. Fragancias que enamoran</span>
+                  <span>TECNOLOGÍA QUE IMPACTA. FRAGANCIAS QUE ENAMORAN</span>
                   <DecorativeStar size={13} className="inline-block align-[-2px] ml-1.5" />
                 </p>
                 <p className="flex items-center gap-1.5 text-gray-500">

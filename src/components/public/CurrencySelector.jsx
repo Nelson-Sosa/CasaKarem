@@ -92,11 +92,14 @@ export default function CurrencySelector() {
                       : "text-gray-700 hover:bg-gray-50"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
+                  <span className="flex items-center gap-2">
                     <CircularFlag Flag={ItemFlag} className="h-4 w-4" />
                     <span className="font-bold">{item.code}</span>
                     <span className={isSelected ? "text-[#E30613]/80" : "text-gray-500"}>
                       {item.name}
+                    </span>
+                    <span className={`text-[10px] font-medium ${isSelected ? "text-[#E30613]/70" : "text-gray-400"}`}>
+                      {item.taxLabel}
                     </span>
                   </span>
                   {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-[#E30613]" />}
