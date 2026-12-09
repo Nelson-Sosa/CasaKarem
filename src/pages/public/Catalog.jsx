@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { Search, SlidersHorizontal, X, Package, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { subscribeToActiveProducts } from "../../services/publicProductService";
+import { getCategoriesGrouped } from "../../services/categoryService";
 import { useCurrency } from "../../context/CurrencyContext";
 import ProductCard from "../../components/public/ProductCard";
 import ProductQuickView from "../../components/public/ProductQuickView";
@@ -10,6 +11,7 @@ import PublicCatalogLayout from "../../components/public/catalog/PublicCatalogLa
 import FeaturedProducts from "../../components/public/catalog/FeaturedProducts";
 import FeaturedOffers from "../../components/public/catalog/FeaturedOffers";
 import BestSellers from "../../components/public/catalog/BestSellers";
+import SubcategoryCarouselsSection from "../../components/public/catalog/SubcategoryCarouselsSection";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Más recientes", field: "createdAt", direction: "desc" },
@@ -25,6 +27,7 @@ export default function Catalog() {
   const { toPYG } = useCurrency();
   const [allProducts, setAllProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categoriesGrouped, setCategoriesGrouped] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Estados locales sincronizados con la URL
@@ -105,6 +108,13 @@ export default function Catalog() {
     return () => unsubscribe();
   }, []);
 
+  // ✅ Cargar categorías agrupadas (con subcategorías)
+  useEffect(() => {
+    getCategoriesGrouped()
+      .then((grouped) => setCategoriesGrouped(grouped))
+      .catch((error) => console.error("Error al cargar categorías agrupadas:", error));
+  }, []);
+
   // Filtrar y ordenar productos localmente
   const filtered = useMemo(() => {
     let result = [...allProducts];
@@ -164,6 +174,47 @@ export default function Catalog() {
 
     return result;
   }, [allProducts, search, selectedCategory, sort, toPYG]);
+
+  // ✅ Detectar si la categoría seleccionada es una categoría padre con subcategorías
+  const selectedCategoryData = useMemo(() => {
+    if (selectedCategory === "all") return null;
+    
+    // Buscar si es categoría principal con subcategorías
+    const parentCat = categoriesGrouped.find(c => c.name === selectedCategory);
+    if (parentCat && parentCat.subcategories && parentCat.subcategories.length > 0) {
+      return {
+        type: 'parent',
+        name: selectedCategory,
+        subcategories: parentCat.subcategories,
+        hasChildren: true
+      };
+    }
+    
+    // Es subcategoría o categoría sin hijos
+    return {
+      type: 'single',
+      name: selectedCategory,
+      hasChildren: false
+    };
+  }, [selectedCategory, categoriesGrouped]);
+
+  // ✅ Preparar productos por subcategoría (máximo 15 por carrusel)
+  const subcategoryProducts = useMemo(() => {
+    if (!selectedCategoryData?.hasChildren) return {};
+    
+    const result = {};
+    selectedCategoryData.subcategories.forEach(subcat => {
+      const products = allProducts.filter(p => p.subcategoryName === subcat.name);
+      const totalCount = products.length;
+      
+      // Guardar máximo 15 para el carrusel
+      result[subcat.name] = products.slice(0, 15);
+      // Guardar el total para mostrar en el contador
+      result[`${subcat.name}_total`] = totalCount;
+    });
+    
+    return result;
+  }, [selectedCategoryData, allProducts]);
 
   // Reset página cuando cambian los filtros
   useEffect(() => {
@@ -244,6 +295,16 @@ export default function Catalog() {
       {/* Catálogo Completo */}
       <div id="catalogo-completo" className="scroll-mt-32 space-y-4 bg-white sm:space-y-6">
         
+        {/* ✅ NUEVO: Carruseles de Subcategorías (solo cuando es categoría padre) */}
+        {!loading && selectedCategoryData?.hasChildren && (
+          <SubcategoryCarouselsSection
+            categoryName={selectedCategory}
+            subcategories={selectedCategoryData.subcategories}
+            productsBySubcategory={subcategoryProducts}
+            onViewAll={handleSelectCategory}
+          />
+        )}
+        
         {/* Cabecera Boutique Minimalista */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-gray-100">
           
@@ -255,7 +316,9 @@ export default function Catalog() {
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="text-xl font-extrabold tracking-tight text-gray-900 sm:text-2xl">
-                  Catálogo de productos
+                  {selectedCategory === "all" 
+                    ? "Catálogo de productos" 
+                    : `Todos los ${selectedCategory}`}
                 </h2>
                 
                 {/* Indicador exacto: Punto verde + número en negrita + productos */}
@@ -269,7 +332,11 @@ export default function Catalog() {
               </div>
               
               <p className="mt-1 text-xs sm:text-sm text-gray-500 font-normal">
-                Explorá todos nuestros productos disponibles
+                {selectedCategory === "all"
+                  ? "Explorá todos nuestros productos disponibles"
+                  : selectedCategoryData?.hasChildren
+                    ? `Productos con y sin subcategoría de ${selectedCategory}`
+                    : `Encontrá los mejores productos de ${selectedCategory}`}
               </p>
             </div>
           </div>

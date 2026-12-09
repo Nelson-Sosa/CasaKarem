@@ -151,3 +151,12 @@ export class ValidationError extends Error {
     this.fieldErrors = errors;
   }
 }
+
+/**
+ * Busca una categoría por nombre y devuelve su información con subcategorías
+ * Útil para determinar si una categoría tiene hijos
+ */
+export async function getCategoryByName(name) {
+  const grouped = await getCategoriesGrouped();
+  return grouped.find((c) => c.name === name) || null;
+}
