@@ -7,18 +7,20 @@ function FeaturedOffersBase({ products }) {
   const offerProducts = products.filter((p) => p.isOnSale && p.stock > 0);
 
   return (
-    <ProductCarouselSection
-      title="Ofertas destacadas"
-      subtitle="Deslizá para ver todas las ofertas"
-      products={offerProducts}
-      icon={<Percent className="h-3 w-3 text-[#E30613]" strokeWidth={2.5} />}
-      countSingular="oferta"
-      countPlural="ofertas"
-      accentBarClass="from-[#E30613] to-[#c70510]"
-      mobileHint="Deslizá para ver más ofertas"
-      prevAriaLabel="Ver ofertas anteriores"
-      nextAriaLabel="Ver más ofertas"
-    />
+    <div id="ofertas" className="scroll-mt-32">
+      <ProductCarouselSection
+        title="Ofertas destacadas"
+        subtitle="Deslizá para ver todas las ofertas"
+        products={offerProducts}
+        icon={<Percent className="h-3 w-3 text-[#E30613]" strokeWidth={2.5} />}
+        countSingular="oferta"
+        countPlural="ofertas"
+        accentBarClass="from-[#E30613] to-[#c70510]"
+        mobileHint="Deslizá para ver más ofertas"
+        prevAriaLabel="Ver ofertas anteriores"
+        nextAriaLabel="Ver más ofertas"
+      />
+    </div>
   );
 }
 
