@@ -112,7 +112,7 @@ function SubcategoryCarouselBase({
       {hasMore && (
         <button
           onClick={onViewAll}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98] sm:hidden"
+          className="hidden w-full items-center justify-center gap-1.5 rounded-lg border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98]"
         >
           <span>Ver todos los {totalCount} productos</span>
           <ArrowRight className="h-4 w-4" />
