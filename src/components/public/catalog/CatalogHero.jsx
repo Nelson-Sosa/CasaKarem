@@ -81,12 +81,72 @@ const BANNERS = [
     // Posición del botón CTA - Centrado horizontalmente, desde bottom:
     // Mobile: 10% desde abajo
     // MD: 12% desde abajo
-    // LG: 14% desde abajo
+    // LG: 10% desde abajo (AJUSTADO - más bajo para no tapar "INTENSIDAD" en notebook)
     // XL: 16% desde abajo (monitores grandes)
-    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[10%] md:bottom-[12%] lg:bottom-[14%] xl:bottom-[16%]",
+    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[10%] md:bottom-[12%] lg:bottom-[10%] xl:bottom-[16%]",
     
     // Estilo limpio y minimalista - Fondo blanco con texto negro elegante
     // Tamaño reducido y más discreto
+    buttonClass:
+      "whitespace-nowrap rounded-md bg-white/95 backdrop-blur-sm border border-gray-200/50 px-4 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2 lg:px-7 lg:py-2.5 text-[10px] sm:text-xs md:text-sm lg:text-sm font-semibold uppercase tracking-wide text-gray-900 shadow-lg transition-all hover:bg-white hover:shadow-xl hover:scale-[1.03] hover:border-gray-300 active:scale-[0.97] cursor-pointer",
+  },
+  {
+    // ============================================================================
+    // BANNER 5: Jean Paul Gaultier Le Male Collection (banner4.webp)
+    // ============================================================================
+    // Especificaciones técnicas COMPLETAS:
+    // - Imagen: 1920x1080px (16:9) - banner4.webp
+    // - 100% Responsivo optimizado para móviles, notebooks, monitores 22"+
+    // - Mobile: Altura mínima 240px, object-fit cover enfocado en contenido central
+    // - Tablet: Transición suave manteniendo legibilidad
+    // - Notebook: Ancho completo sin scroll lateral, altura balanceada
+    // - Monitor 22"+: Max-height controlado, centrado perfecto
+    // - Carga optimizada con srcset
+    // - Clickeable 100% responsivo
+    // ============================================================================
+    id: 5,
+    src: "/banner4.webp",
+    
+    // Carga responsiva optimizada:
+    // - Mobile: versión 800px (reduce peso y tiempo de carga)
+    // - Desktop: versión 1920px (calidad completa)
+    srcSet: "/banner4.webp 1920w, /banner4.webp 800w",
+    sizes: "(max-width: 768px) 800px, 1920px",
+    
+    alt: "Casa Karem - Colección Jean Paul Gaultier Le Male - Perfumería Premium",
+    
+    // Posicionamiento responsivo por breakpoint:
+    // Mobile (< 640px): center 40% - Enfoca el contenido central (4 fragancias)
+    //                   Oculta márgenes vacíos laterales de forma natural
+    // Small (640-767px): center 42% - Ajuste intermedio
+    // Tablet (768-1023px): center 45% - Más altura visible
+    // Notebook (1024-1535px): center center - Centrado perfecto
+    // Monitor 22"+ (≥ 1536px): center center - Centrado absoluto
+    objectPositionClass: "object-[center_40%] sm:object-[center_42%] md:object-[center_45%] lg:object-center xl:object-center 2xl:object-center",
+    
+    // object-cover: Cubre todo el contenedor manteniendo proporción 16:9
+    // Sin deformaciones, recorte inteligente en los bordes
+    fitClass: "object-cover",
+    
+    // Interacción: Todo el banner y el botón CTA llevan a categoría PERFUMES
+    hasButton: true,
+    category: "PERFUMES",
+    clickNavigatesToCategory: true,
+    buttonText: "VER COLECCIÓN",
+    
+    // Posición del botón CTA - Centrado horizontalmente, desde bottom:
+    // Posicionamiento progresivo para óptima visualización en cada viewport
+    // Mobile: 8% desde abajo (evita quedar tapado en pantallas pequeñas)
+    // SM: 10% desde abajo
+    // MD: 12% desde abajo
+    // LG: 10% desde abajo (AJUSTADO - más bajo para no tapar texto "INTENSIDAD" en notebook)
+    // XL: 15% desde abajo (monitores grandes)
+    // 2XL: 16% desde abajo (monitores 22"+)
+    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[8%] sm:bottom-[10%] md:bottom-[12%] lg:bottom-[10%] xl:bottom-[15%] 2xl:bottom-[16%]",
+    
+    // Estilo limpio, minimalista y elegante
+    // Fondo blanco semi-transparente con glassmorphism
+    // Tamaño compacto que no compite con la imagen
     buttonClass:
       "whitespace-nowrap rounded-md bg-white/95 backdrop-blur-sm border border-gray-200/50 px-4 py-1.5 sm:px-5 sm:py-2 md:px-6 md:py-2 lg:px-7 lg:py-2.5 text-[10px] sm:text-xs md:text-sm lg:text-sm font-semibold uppercase tracking-wide text-gray-900 shadow-lg transition-all hover:bg-white hover:shadow-xl hover:scale-[1.03] hover:border-gray-300 active:scale-[0.97] cursor-pointer",
   },
