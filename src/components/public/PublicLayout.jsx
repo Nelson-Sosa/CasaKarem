@@ -135,13 +135,32 @@ export default function PublicLayout() {
           {/* Botones CTA - Centro-izquierda */}
           <div className="flex items-center gap-2">
             {/* Ofertas */}
-            <Link
-              to="/catalogo#ofertas"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all active:scale-95"
+            <button
+              onClick={() => {
+                const isCatalogPage = location.pathname === "/catalogo" || location.pathname === "/catalogo/";
+                
+                if (isCatalogPage) {
+                  // Ya estamos en catálogo, solo hacer scroll
+                  const ofertasSection = document.getElementById("ofertas");
+                  if (ofertasSection) {
+                    ofertasSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                } else {
+                  // Navegar al catálogo y luego hacer scroll
+                  navigate("/catalogo");
+                  setTimeout(() => {
+                    const ofertasSection = document.getElementById("ofertas");
+                    if (ofertasSection) {
+                      ofertasSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                  }, 150);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all active:scale-95 cursor-pointer"
             >
               <Tag className="h-4 w-4" />
               <span>Ofertas</span>
-            </Link>
+            </button>
 
             {/* Presupuesto */}
             <button
@@ -485,7 +504,7 @@ export default function PublicLayout() {
 
       <WhatsappFloat />
 
-      <Footer />
+      <Footer onOpenQuoteModal={() => setIsQuoteModalOpen(true)} />
 
       {/* Modal de Presupuesto Mayorista */}
       <QuoteRequestModal 

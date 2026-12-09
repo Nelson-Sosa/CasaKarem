@@ -13,7 +13,8 @@ import {
   ChevronDown,
   ChevronUp,
   X,
-  Tag
+  Tag,
+  FileText
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -119,7 +120,7 @@ const FooterAccordion = ({ title, children, defaultOpen = false }) => {
   );
 };
 
-export default function Footer() {
+export default function Footer({ onOpenQuoteModal }) {
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const location = useLocation();
@@ -302,6 +303,15 @@ export default function Footer() {
                 >
                   <Tag size={16} className="text-[#B88B35] shrink-0 transition-transform group-hover:scale-110" /> Ofertas
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenQuoteModal}
+                  className="group flex items-center gap-2 text-sm text-gray-700 font-medium transition-all hover:text-[#9C7428] hover:translate-x-1 duration-150 w-full text-left"
+                >
+                  <FileText size={16} className="text-[#B88B35] shrink-0 transition-transform group-hover:scale-110" /> Solicitar Presupuesto
+                </button>
               </li>
               <li>
                 <Link
