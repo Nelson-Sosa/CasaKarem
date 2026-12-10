@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Ruler } from 'lucide-react';
 
-const INITIAL_DISPLAY_COUNT = 15; // 15 tamaños inicialmente
+const INITIAL_DISPLAY_COUNT = 14; // 14 tamaños inicialmente
 
 export default function SizeFilterV2({ products, selectedSizes = [], onFilterChange }) {
   const [sizes, setSizes] = useState([]);
