@@ -1,22 +1,28 @@
 import { useState, useEffect } from 'react';
 import { DollarSign } from 'lucide-react';
+import { useCurrency } from '../../../../context/CurrencyContext';
 
 export default function PriceRangeFilter({ 
-  currency, 
   products, 
   onFilterChange,
   currentMin,
   currentMax 
 }) {
+  const { currency, toPYG } = useCurrency();
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [priceStats, setPriceStats] = useState({ min: 0, max: 0 });
 
-  // Calcular rango de precios disponibles
+  // Calcular rango de precios disponibles en la moneda seleccionada
   useEffect(() => {
     if (products && products.length > 0) {
+      // Convertir todos los precios a la moneda actual
       const prices = products
-        .map(p => p.salePrice || 0)
+        .map(p => {
+          const price = p.salePrice || 0;
+          if (price <= 0) return 0;
+          return toPYG(price, p.priceCurrency);
+        })
         .filter(p => p > 0);
       
       if (prices.length > 0) {
@@ -26,7 +32,7 @@ export default function PriceRangeFilter({
         });
       }
     }
-  }, [products]);
+  }, [products, currency, toPYG]);
 
   // Sincronizar con valores externos
   useEffect(() => {
@@ -54,7 +60,7 @@ export default function PriceRangeFilter({
 
   const formatPrice = (price) => {
     if (!price) return '0';
-    return new Intl.NumberFormat('es-PY').format(price);
+    return new Intl.NumberFormat('es-PY').format(Math.round(price));
   };
 
   const isActive = minPrice !== '' || maxPrice !== '';
@@ -76,13 +82,9 @@ export default function PriceRangeFilter({
         )}
       </div>
 
-      <div className="text-xs text-gray-500">
-        Disponible: {currency} {formatPrice(priceStats.min)} - {currency} {formatPrice(priceStats.max)}
-      </div>
-
       <div className="space-y-2">
         <div>
-          <label className="text-xs text-gray-600 block mb-1">Precio Mínimo</label>
+          <label className="text-xs text-gray-600 block mb-1">Precio Mínimo ({currency})</label>
           <input
             type="number"
             placeholder="0"
@@ -94,10 +96,10 @@ export default function PriceRangeFilter({
         </div>
 
         <div>
-          <label className="text-xs text-gray-600 block mb-1">Precio Máximo</label>
+          <label className="text-xs text-gray-600 block mb-1">Precio Máximo ({currency})</label>
           <input
             type="number"
-            placeholder={priceStats.max}
+            placeholder=""
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             min={0}

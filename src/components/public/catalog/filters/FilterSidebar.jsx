@@ -83,7 +83,6 @@ export default function FilterSidebar({
         {/* Filtros */}
         <div className="space-y-6 divide-y divide-gray-200">
           <PriceRangeFilter
-            currency={currency}
             products={products}
             onFilterChange={handlePriceChange}
             currentMin={filters.priceMin}
@@ -154,7 +153,6 @@ export default function FilterSidebar({
             {/* Filtros */}
             <div className="p-4 space-y-6 divide-y divide-gray-200">
               <PriceRangeFilter
-                currency={currency}
                 products={products}
                 onFilterChange={handlePriceChange}
                 currentMin={filters.priceMin}
