@@ -304,22 +304,22 @@ export default function Brands() {
       {/* Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleCloseModal}
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm"
             />
 
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative z-10 w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl"
+              className="relative z-10 w-full max-w-lg my-8 rounded-xl bg-white p-4 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
             >
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between sticky top-0 bg-white z-10 pb-2 border-b border-gray-100">
                 <h3 className="text-lg font-bold text-gray-900">
                   {editingBrand ? "Editar Marca" : "Nueva Marca"}
                 </h3>
@@ -331,7 +331,7 @@ export default function Brands() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
                 {/* Logo Upload */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -339,7 +339,7 @@ export default function Brands() {
                   </label>
                   
                   {logoPreview ? (
-                    <div className="relative mx-auto w-48 h-48 rounded-lg border-2 border-gray-200 bg-gray-50 p-4">
+                    <div className="relative mx-auto w-32 h-32 sm:w-48 sm:h-48 rounded-lg border-2 border-gray-200 bg-gray-50 p-3 sm:p-4">
                       <img
                         src={logoPreview}
                         alt="Preview"
@@ -354,10 +354,10 @@ export default function Brands() {
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-                      <Upload className="h-10 w-10 text-gray-400 mb-2" />
-                      <p className="text-sm text-gray-500">Click para subir logo</p>
-                      <p className="text-xs text-gray-400 mt-1">PNG, JPG, SVG (máx. 5MB)</p>
+                    <label className="flex flex-col items-center justify-center w-full h-32 sm:h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                      <Upload className="h-8 w-8 sm:h-10 sm:w-10 text-gray-400 mb-2" />
+                      <p className="text-xs sm:text-sm text-gray-500">Click para subir logo</p>
+                      <p className="text-[10px] sm:text-xs text-gray-400 mt-1">PNG, JPG, SVG (máx. 5MB)</p>
                       <input
                         type="file"
                         accept="image/*"

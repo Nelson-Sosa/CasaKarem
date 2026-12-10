@@ -10,8 +10,9 @@ import {
   orderBy,
   serverTimestamp,
 } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-import { db, storage } from "../firebase/firebaseConfig";
+import { db } from "../firebase/firebaseConfig";
+import { uploadImage as cloudinaryUpload } from "./cloudinary";
+import { deleteImage as cloudinaryDelete } from "./cloudinary";
 
 const BRANDS_COLLECTION = "brands";
 
@@ -71,19 +72,15 @@ export async function getBrandById(brandId) {
 }
 
 /**
- * Subir logo de marca al Storage
+ * Subir logo de marca a Cloudinary
  */
-export async function uploadBrandLogo(file, brandName) {
+export async function uploadBrandLogo(file) {
   try {
-    const timestamp = Date.now();
-    const sanitizedName = brandName.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
-    const filename = `${sanitizedName}_${timestamp}.${file.name.split(".").pop()}`;
-    const storageRef = ref(storage, `brands/${filename}`);
-    
-    await uploadBytes(storageRef, file);
-    const downloadURL = await getDownloadURL(storageRef);
-    
-    return { url: downloadURL, path: `brands/${filename}` };
+    const result = await cloudinaryUpload(file);
+    return {
+      url: result.url,
+      publicId: result.publicId,
+    };
   } catch (error) {
     console.error("Error uploading brand logo:", error);
     throw error;
@@ -91,19 +88,15 @@ export async function uploadBrandLogo(file, brandName) {
 }
 
 /**
- * Eliminar logo del Storage
+ * Eliminar logo de Cloudinary
  */
-export async function deleteBrandLogo(logoPath) {
+export async function deleteBrandLogo(publicId) {
   try {
-    if (!logoPath) return;
-    const storageRef = ref(storage, logoPath);
-    await deleteObject(storageRef);
+    if (!publicId) return;
+    await cloudinaryDelete(publicId);
   } catch (error) {
     // Si el archivo no existe, no es un error crítico
-    if (error.code !== "storage/object-not-found") {
-      console.error("Error deleting brand logo:", error);
-      throw error;
-    }
+    console.warn("Error deleting brand logo (non-critical):", error);
   }
 }
 
@@ -113,13 +106,13 @@ export async function deleteBrandLogo(logoPath) {
 export async function createBrand(brandData, logoFile) {
   try {
     let logoUrl = null;
-    let logoPath = null;
+    let logoPublicId = null;
     
     // Subir logo si existe
     if (logoFile) {
-      const uploadResult = await uploadBrandLogo(logoFile, brandData.name);
+      const uploadResult = await uploadBrandLogo(logoFile);
       logoUrl = uploadResult.url;
-      logoPath = uploadResult.path;
+      logoPublicId = uploadResult.publicId;
     }
     
     const newBrand = {
@@ -127,7 +120,7 @@ export async function createBrand(brandData, logoFile) {
       slug: brandData.slug || brandData.name.toLowerCase().replace(/\s+/g, "-"),
       description: brandData.description || "",
       logoUrl,
-      logoPath,
+      logoPublicId,
       website: brandData.website || "",
       isActive: brandData.isActive !== false,
       order: brandData.order || 0,
@@ -152,16 +145,16 @@ export async function updateBrand(brandId, brandData, logoFile) {
     const currentBrand = await getBrandById(brandId);
     
     let logoUrl = currentBrand.logoUrl;
-    let logoPath = currentBrand.logoPath;
+    let logoPublicId = currentBrand.logoPublicId;
     
     // Si hay nuevo logo, eliminar el anterior y subir el nuevo
     if (logoFile) {
-      if (currentBrand.logoPath) {
-        await deleteBrandLogo(currentBrand.logoPath);
+      if (currentBrand.logoPublicId) {
+        await deleteBrandLogo(currentBrand.logoPublicId);
       }
-      const uploadResult = await uploadBrandLogo(logoFile, brandData.name);
+      const uploadResult = await uploadBrandLogo(logoFile);
       logoUrl = uploadResult.url;
-      logoPath = uploadResult.path;
+      logoPublicId = uploadResult.publicId;
     }
     
     const updatedBrand = {
@@ -169,7 +162,7 @@ export async function updateBrand(brandId, brandData, logoFile) {
       slug: brandData.slug || brandData.name.toLowerCase().replace(/\s+/g, "-"),
       description: brandData.description || "",
       logoUrl,
-      logoPath,
+      logoPublicId,
       website: brandData.website || "",
       isActive: brandData.isActive !== false,
       order: brandData.order || 0,
@@ -191,9 +184,9 @@ export async function deleteBrand(brandId) {
   try {
     const brand = await getBrandById(brandId);
     
-    // Eliminar logo del Storage
-    if (brand.logoPath) {
-      await deleteBrandLogo(brand.logoPath);
+    // Eliminar logo de Cloudinary
+    if (brand.logoPublicId) {
+      await deleteBrandLogo(brand.logoPublicId);
     }
     
     // Eliminar documento de Firestore
