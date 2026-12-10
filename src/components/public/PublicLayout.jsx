@@ -170,6 +170,15 @@ export default function PublicLayout() {
               <FileText className="h-4 w-4" />
               <span>Presupuesto</span>
             </button>
+
+            {/* Local */}
+            <button
+              onClick={() => navigate("/local")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all active:scale-95 cursor-pointer"
+            >
+              <MapPin className="h-4 w-4" />
+              <span>Local</span>
+            </button>
           </div>
 
           {/* Redes sociales - Derecha absoluta */}

@@ -315,6 +315,15 @@ export default function Footer({ onOpenQuoteModal }) {
               </li>
               <li>
                 <Link
+                  to="/local"
+                  onClick={handleNav("/local")}
+                  className="group flex items-center gap-2 text-sm text-gray-700 font-medium transition-all hover:text-[#9C7428] hover:translate-x-1 duration-150"
+                >
+                  <MapPin size={16} className="text-[#B88B35] shrink-0 transition-transform group-hover:scale-110" /> Nuestro Local
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/catalogo/favoritos"
                   onClick={handleNav("/catalogo/favoritos")}
                   className="group flex items-center gap-2 text-sm text-gray-700 font-medium transition-all hover:text-[#9C7428] hover:translate-x-1 duration-150"
@@ -437,6 +446,22 @@ export default function Footer({ onOpenQuoteModal }) {
             </p>
             <p className="text-[11px] sm:text-xs text-gray-500 leading-relaxed font-normal">
               Las fotos son para fines ilustrativos. Los precios de los productos en oferta son válidos exclusivamente para la compra vía internet. Las especificaciones técnicas y descripciones están sujetas a cambios sin previo aviso.
+            </p>
+            <p className="flex items-center justify-center md:justify-start gap-1.5 text-[11px] sm:text-xs text-amber-700 font-semibold leading-relaxed">
+              <svg 
+                className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" 
+                fill="none" 
+                viewBox="0 0 24 24" 
+                stroke="currentColor"
+              >
+                <path 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round" 
+                  strokeWidth={2} 
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
+                />
+              </svg>
+              <span>Los precios y disponibilidad están sujetos a cambios sin previo aviso</span>
             </p>
           </div>
 

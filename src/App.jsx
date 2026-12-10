@@ -53,6 +53,7 @@ const Pedidos = lazyWithRetry(() => import("./pages/admin/Pedidos"));
 const CurrencySettings = lazyWithRetry(() => import("./pages/admin/CurrencySettings"));
 const CartPublic = lazyWithRetry(() => import("./pages/public/CartPublic"));
 const Wishlist = lazyWithRetry(() => import("./pages/public/Wishlist"));
+const Store = lazyWithRetry(() => import("./pages/public/Store"));
 const NotFound = lazyWithRetry(() => import("./pages/public/NotFound"));
 
 function PageLoader() {
@@ -113,6 +114,10 @@ function App() {
               <Route path="carrito" element={<CartPublic />} />
               <Route path="favoritos" element={<Wishlist />} />
               <Route path=":id" element={<ProductPublicDetail />} />
+            </Route>
+
+            <Route path="/local" element={<PublicLayout />}>
+              <Route index element={<Store />} />
             </Route>
 
             <Route path="/dashboard" element={<Navigate to="/admin/dashboard" replace />} />
