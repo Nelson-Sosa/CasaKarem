@@ -27,6 +27,11 @@ export async function getAllBrands() {
       ...doc.data(),
     }));
   } catch (error) {
+    // Si la colección no existe o no hay permisos, retornar array vacío
+    if (error.code === "permission-denied" || error.code === "unavailable") {
+      console.warn("Brands collection not accessible. Returning empty array.");
+      return [];
+    }
     console.error("Error getting brands:", error);
     throw error;
   }
@@ -40,8 +45,9 @@ export async function getActiveBrands() {
     const brands = await getAllBrands();
     return brands.filter((brand) => brand.isActive !== false);
   } catch (error) {
-    console.error("Error getting active brands:", error);
-    throw error;
+    // Si hay error, retornar array vacío en lugar de propagar
+    console.warn("Error getting active brands. Returning empty array:", error.message);
+    return [];
   }
 }
 

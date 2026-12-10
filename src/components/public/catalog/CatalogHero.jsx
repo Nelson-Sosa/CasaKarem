@@ -163,7 +163,7 @@ const BANNERS = [
     // - Monitor 22"+: Max-height controlado (500-600px), centrado perfecto
     // - Carga responsiva con srcset (800px móvil, 1920px desktop)
     // - Object-fit cover para mantener proporción sin deformación
-    // - Clickeable 100% responsivo
+    // - Clickeable 100% responsivo sin botón CTA
     // ============================================================================
     id: 6,
     src: "/bannerJBL.webp",
@@ -191,29 +191,59 @@ const BANNERS = [
     // En desktop se ve completo centrado
     fitClass: "object-cover",
     
-    // Interacción: Banner clickeable completo + botón CTA
-    // Navega a categoría principal (puede ser AUDIO, TECNOLOGÍA o catálogo general)
-    hasButton: true,
+    // Interacción: Banner clickeable completo sin botón
+    // Navega al catálogo general al hacer click
+    hasButton: false,
     category: null, // null = navega al catálogo completo
     clickNavigatesToCategory: true,
-    buttonText: "VER PRODUCTOS",
+  },
+  {
+    // ============================================================================
+    // BANNER 7: iPhone Collection (banneriPhone.webp)
+    // ============================================================================
+    // Especificaciones técnicas COMPLETAS:
+    // - Imagen: 1920x1080px (16:9) - banneriPhone.webp
+    // - 100% Responsivo optimizado para móviles, notebooks, monitores 22"+
+    // - Mobile: Altura mínima confortable (220-300px), enfoque en contenido central
+    //           NO se achica a tira horizontal diminuta
+    // - Notebook: Ancho completo sin scroll lateral, altura balanceada (1024-1440px)
+    // - Monitor 22"+: Max-height controlado (500-600px), centrado perfecto (>1920px)
+    // - Carga responsiva con srcset (800px móvil, 1920px desktop)
+    // - Object-fit cover para mantener proporción sin deformación
+    // - Clickeable 100% responsivo
+    // ============================================================================
+    id: 7,
+    src: "/banneriPhone.webp",
     
-    // Posición del botón CTA - Centrado horizontalmente, desde bottom:
-    // Posicionamiento progresivo optimizado para cada viewport
-    // Mobile: 10% desde abajo (asegura visibilidad en pantallas pequeñas)
-    // SM: 12% desde abajo (tablets pequeños)
-    // MD: 14% desde abajo (tablets grandes)
-    // LG: 12% desde abajo (notebooks pequeños 1024-1279px)
-    // XL: 10% desde abajo (notebooks medianos 1280-1535px - ideal para 1366x768)
-    // 2XL: 18% desde abajo (monitores 22"+ 1536px+ - más espacio visual)
-    buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[10%] sm:bottom-[12%] md:bottom-[14%] lg:bottom-[12%] xl:bottom-[10%] 2xl:bottom-[18%]",
+    // Carga responsiva optimizada:
+    // - Mobile: versión 800px (peso reducido, carga rápida en 3G/4G)
+    // - Desktop: versión 1920px (calidad completa HD)
+    srcSet: "/banneriPhone.webp 1920w, /banneriPhone.webp 800w",
+    sizes: "(max-width: 768px) 800px, 1920px",
     
-    // Estilo moderno y premium para JBL
-    // Fondo semi-transparente oscuro con glassmorphism
-    // Texto blanco para contraste óptimo
-    // Tamaño proporcional y legible en todos los dispositivos
-    buttonClass:
-      "whitespace-nowrap rounded-md bg-black/80 backdrop-blur-sm border border-white/20 px-3 py-1 sm:px-4 sm:py-1.5 md:px-5 md:py-2 lg:px-6 lg:py-2.5 text-[9px] sm:text-[10px] md:text-xs lg:text-sm font-bold uppercase tracking-wide text-white shadow-lg transition-all hover:bg-black hover:shadow-xl hover:scale-[1.03] hover:border-white/30 active:scale-[0.97] cursor-pointer",
+    alt: "Casa Karem - iPhone Collection - Tecnología Apple Premium",
+    
+    // Posicionamiento responsivo progresivo por breakpoint:
+    // Mobile (< 640px): center 40% - Enfoca productos iPhone centrales
+    //                   Oculta márgenes vacíos laterales de forma natural
+    //                   Altura mínima garantiza legibilidad (no se ve diminuto)
+    // Small (640-767px): center 42% - Ajuste intermedio para tablets pequeños
+    // Tablet (768-1023px): center 45% - Más altura visible en vertical
+    // Notebook (1024-1279px): center center - Centrado perfecto horizontal/vertical
+    // Notebook L (1280-1535px): center center - Mantiene centrado
+    // Monitor 22"+ (≥ 1536px): center center - Centrado absoluto con max-height
+    objectPositionClass: "object-[center_40%] sm:object-[center_42%] md:object-[center_45%] lg:object-center xl:object-center 2xl:object-center",
+    
+    // object-cover: Cubre todo el contenedor manteniendo proporción 16:9
+    // Sin deformaciones, recorte inteligente en bordes
+    // Mantiene legibilidad en todos los dispositivos
+    fitClass: "object-cover",
+    
+    // Interacción: Todo el banner clickeable
+    // Navega al catálogo de tecnología/electrónica
+    hasButton: false,
+    category: null, // null = catálogo completo (o "TECNOLOGIA" si existe)
+    clickNavigatesToCategory: true,
   },
 ];
 

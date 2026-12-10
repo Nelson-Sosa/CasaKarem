@@ -41,7 +41,10 @@ export default function Brands() {
       setBrands(data);
     } catch (error) {
       console.error("Error loading brands:", error);
-      toast.error("Error al cargar las marcas");
+      // No mostrar toast si es problema de permisos inicial
+      if (error.code !== "permission-denied") {
+        toast.error("Error al cargar las marcas");
+      }
     } finally {
       setLoading(false);
     }
@@ -188,14 +191,17 @@ export default function Brands() {
   return (
     <PageContainer>
       <SectionHeader
-        icon={Award}
         title="Gestión de Marcas"
-        subtitle="Administra los logos y marcas oficiales"
-        action={{
-          label: "Nueva Marca",
-          icon: Plus,
-          onClick: () => handleOpenModal(),
-        }}
+        description="Administra los logos y marcas oficiales"
+        action={
+          <button
+            onClick={() => handleOpenModal()}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          >
+            <Plus className="h-4 w-4" />
+            Nueva Marca
+          </button>
+        }
       />
 
       {/* Brands Grid */}
@@ -214,30 +220,28 @@ export default function Brands() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {brands.map((brand) => (
               <div
                 key={brand.id}
-                className={`group relative rounded-lg border bg-white p-4 shadow-sm transition-all hover:shadow-md ${
-                  !brand.isActive ? "opacity-50" : ""
-                }`}
+                className={`group relative ${!brand.isActive ? "opacity-50" : ""}`}
               >
-                {/* Logo */}
-                <div className="relative aspect-square overflow-hidden rounded-md bg-gray-50">
+                {/* Tarjeta uniforme con altura fija */}
+                <div className="relative h-24 sm:h-28 flex items-center justify-center rounded-lg border border-gray-200/80 bg-white p-4 transition-all duration-200 hover:border-[#B88B35] hover:shadow-md">
                   {brand.logoUrl ? (
                     <img
                       src={brand.logoUrl}
                       alt={brand.name}
-                      className="h-full w-full object-contain"
+                      className="max-h-10 sm:max-h-12 max-w-[80%] object-contain mix-blend-multiply"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center">
+                    <div className="flex h-full w-full items-center justify-center">
                       <Award className="h-8 w-8 text-gray-300" />
                     </div>
                   )}
                   
-                  {/* Status Badge */}
-                  <div className="absolute right-1 top-1">
+                  {/* Status Badge - Esquina superior derecha */}
+                  <div className="absolute right-2 top-2">
                     {brand.isActive ? (
                       <div className="rounded-full bg-green-500 p-1">
                         <Eye className="h-3 w-3 text-white" />
@@ -250,45 +254,45 @@ export default function Brands() {
                   </div>
                 </div>
 
-                {/* Info */}
+                {/* Info y acciones debajo */}
                 <div className="mt-2">
-                  <p className="truncate text-sm font-semibold text-gray-900">{brand.name}</p>
+                  <p className="truncate text-xs sm:text-sm font-semibold text-gray-900">{brand.name}</p>
                   {brand.website && (
                     <a
                       href={brand.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-xs text-gray-500 hover:text-primary"
+                      className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-gray-500 hover:text-primary"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <ExternalLink className="h-3 w-3" />
-                      <span>Web</span>
+                      <span className="truncate">Sitio web</span>
                     </a>
                   )}
                 </div>
 
-                {/* Actions */}
-                <div className="mt-3 flex gap-1">
+                {/* Botones de acción */}
+                <div className="mt-2 flex gap-1">
                   <button
                     onClick={() => handleToggleStatus(brand)}
-                    className="flex-1 rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200"
+                    className="flex-1 rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 transition-colors"
                     title={brand.isActive ? "Desactivar" : "Activar"}
                   >
-                    {brand.isActive ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {brand.isActive ? <EyeOff className="h-4 w-4 mx-auto" /> : <Eye className="h-4 w-4 mx-auto" />}
                   </button>
                   <button
                     onClick={() => handleOpenModal(brand)}
-                    className="flex-1 rounded bg-blue-50 p-1.5 text-blue-600 hover:bg-blue-100"
+                    className="flex-1 rounded bg-blue-50 p-1.5 text-blue-600 hover:bg-blue-100 transition-colors"
                     title="Editar"
                   >
-                    <Edit2 className="h-4 w-4" />
+                    <Edit2 className="h-4 w-4 mx-auto" />
                   </button>
                   <button
                     onClick={() => handleDelete(brand)}
-                    className="flex-1 rounded bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
+                    className="flex-1 rounded bg-red-50 p-1.5 text-red-600 hover:bg-red-100 transition-colors"
                     title="Eliminar"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 mx-auto" />
                   </button>
                 </div>
               </div>

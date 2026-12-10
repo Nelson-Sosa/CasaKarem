@@ -19,7 +19,10 @@ export default function Brands() {
       setBrands(data);
     } catch (error) {
       console.error("Error loading brands:", error);
-      toast.error("Error al cargar las marcas");
+      // No mostrar toast de error si es problema de permisos (colección vacía)
+      if (error.code !== "permission-denied") {
+        toast.error("Error al cargar las marcas");
+      }
     } finally {
       setLoading(false);
     }
@@ -75,50 +78,52 @@ export default function Brands() {
             <p className="mt-4 text-lg text-gray-500">No hay marcas disponibles en este momento</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
             {brands.map((brand, index) => (
               <motion.div
                 key={brand.id}
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="group relative"
+                transition={{ duration: 0.3, delay: index * 0.03 }}
               >
-                <div className="relative aspect-square overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all hover:border-[#B88B35] hover:shadow-lg">
+                {/* Tarjeta uniforme con altura fija */}
+                <div className="group relative h-24 sm:h-28 flex items-center justify-center rounded-lg border border-gray-200/80 bg-white p-4 transition-all duration-200 hover:border-[#B88B35] hover:shadow-md hover:shadow-[#B88B35]/10">
                   {brand.logoUrl ? (
                     <img
                       src={brand.logoUrl}
                       alt={brand.name}
-                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                      className="max-h-10 sm:max-h-12 max-w-[80%] object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <span className="text-center text-sm font-bold text-gray-400">
+                      <span className="text-center text-xs font-bold text-gray-400">
                         {brand.name}
                       </span>
                     </div>
                   )}
                   
-                  {/* Overlay con nombre y website */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-black/80 via-black/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100 p-3">
-                    <p className="text-center text-sm font-bold text-white mb-2">
-                      {brand.name}
-                    </p>
-                    
-                    {brand.website && (
-                      <a
-                        href={brand.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-gray-900 transition-all hover:bg-white"
-                      >
-                        <ExternalLink className="h-3 w-3" />
-                        <span>Visitar</span>
-                      </a>
-                    )}
-                  </div>
+                  {/* Overlay con nombre y website - solo visible en hover */}
+                  {brand.logoUrl && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-gradient-to-t from-[#8A641E]/95 via-[#8A641E]/90 to-[#8A641E]/85 opacity-0 transition-opacity duration-200 group-hover:opacity-100 p-3">
+                      <p className="text-center text-xs sm:text-sm font-bold text-white leading-tight line-clamp-2">
+                        {brand.name}
+                      </p>
+                      
+                      {brand.website && (
+                        <a
+                          href={brand.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10px] sm:text-xs font-semibold text-[#8A641E] transition-all hover:bg-white hover:scale-105"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          <span>Visitar</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </motion.div>
             ))}
