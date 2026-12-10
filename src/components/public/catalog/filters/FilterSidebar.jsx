@@ -1,8 +1,9 @@
 import { X, SlidersHorizontal } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PriceRangeFilter from './PriceRangeFilter';
-import BrandFilter from './BrandFilter';
+import BrandFilterV2 from './BrandFilterV2';
 import TypeFilter from './TypeFilter';
+import SizeFilterV2 from './SizeFilterV2';
 
 export default function FilterSidebar({
   isOpen,
@@ -35,12 +36,20 @@ export default function FilterSidebar({
     });
   };
 
+  const handleSizesChange = (sizes) => {
+    onFiltersChange({
+      ...filters,
+      sizes
+    });
+  };
+
   const handleClearAll = () => {
     onFiltersChange({
       priceMin: undefined,
       priceMax: undefined,
       brands: [],
-      types: []
+      types: [],
+      sizes: []
     });
   };
 
@@ -48,17 +57,19 @@ export default function FilterSidebar({
     filters.priceMin !== undefined ||
     filters.priceMax !== undefined ||
     (filters.brands && filters.brands.length > 0) ||
-    (filters.types && filters.types.length > 0);
+    (filters.types && filters.types.length > 0) ||
+    (filters.sizes && filters.sizes.length > 0);
 
   const activeFiltersCount = 
     (filters.priceMin !== undefined || filters.priceMax !== undefined ? 1 : 0) +
     (filters.brands?.length || 0) +
-    (filters.types?.length || 0);
+    (filters.types?.length || 0) +
+    (filters.sizes?.length || 0);
 
   // Desktop: Sidebar fijo
   if (!isMobile) {
     return (
-      <div className="w-64 bg-white border border-gray-200 rounded-lg p-6 h-fit sticky top-24 space-y-6">
+      <div className="w-64 bg-white border border-gray-200 rounded-lg p-6 h-fit sticky top-24 min-h-[calc(100vh-12rem)] space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b">
           <div className="flex items-center gap-2">
@@ -90,7 +101,7 @@ export default function FilterSidebar({
           />
 
           <div className="pt-6">
-            <BrandFilter
+            <BrandFilterV2
               products={products}
               selectedBrands={filters.brands || []}
               onFilterChange={handleBrandsChange}
@@ -102,6 +113,14 @@ export default function FilterSidebar({
               products={products}
               selectedTypes={filters.types || []}
               onFilterChange={handleTypesChange}
+            />
+          </div>
+
+          <div className="pt-6">
+            <SizeFilterV2
+              products={products}
+              selectedSizes={filters.sizes || []}
+              onFilterChange={handleSizesChange}
             />
           </div>
         </div>
@@ -160,7 +179,7 @@ export default function FilterSidebar({
               />
 
               <div className="pt-6">
-                <BrandFilter
+                <BrandFilterV2
                   products={products}
                   selectedBrands={filters.brands || []}
                   onFilterChange={handleBrandsChange}
@@ -172,6 +191,14 @@ export default function FilterSidebar({
                   products={products}
                   selectedTypes={filters.types || []}
                   onFilterChange={handleTypesChange}
+                />
+              </div>
+
+              <div className="pt-6">
+                <SizeFilterV2
+                  products={products}
+                  selectedSizes={filters.sizes || []}
+                  onFilterChange={handleSizesChange}
                 />
               </div>
             </div>

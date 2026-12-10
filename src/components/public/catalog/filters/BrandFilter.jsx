@@ -45,7 +45,10 @@ export default function BrandFilter({ products, selectedBrands = [], onFilterCha
     brand.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const displayedBrands = showAll ? filteredBrands : filteredBrands.slice(0, 8);
+  // Mostrar 15 marcas inicialmente
+  const displayedBrands = showAll ? filteredBrands : filteredBrands.slice(0, 15);
+  
+  console.log('🏷️ BrandFilter - Total brands:', filteredBrands.length, 'Displaying:', displayedBrands.length);
 
   const handleToggleBrand = (brandName) => {
     const newSelected = selectedBrands.includes(brandName)
@@ -77,7 +80,7 @@ export default function BrandFilter({ products, selectedBrands = [], onFilterCha
       </div>
 
       {/* Buscador de marcas */}
-      {brands.length > 8 && (
+      {brands.length > 15 && (
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
@@ -120,7 +123,7 @@ export default function BrandFilter({ products, selectedBrands = [], onFilterCha
       </div>
 
       {/* Botón Ver más/menos */}
-      {filteredBrands.length > 8 && (
+      {filteredBrands.length > 15 && (
         <button
           onClick={() => setShowAll(!showAll)}
           className="w-full text-sm text-[#B88B35] hover:text-[#967424] font-medium transition-colors"

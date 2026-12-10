@@ -43,7 +43,8 @@ export default function Catalog() {
     priceMin: undefined,
     priceMax: undefined,
     brands: [],
-    types: []
+    types: [],
+    sizes: []
   });
   const [showFilterSidebar, setShowFilterSidebar] = useState(false);
 
@@ -93,7 +94,8 @@ export default function Catalog() {
       priceMin: undefined,
       priceMax: undefined,
       brands: [],
-      types: []
+      types: [],
+      sizes: []
     });
     
     if (cat === "all") {
@@ -207,6 +209,24 @@ export default function Catalog() {
         result = result.filter(product => 
           advancedFilters.types.includes(product.subcategoryName || 'Sin clasificar')
         );
+      }
+
+      // Filtro por tamaños
+      if (advancedFilters.sizes && advancedFilters.sizes.length > 0) {
+        result = result.filter(product => {
+          // Buscar tamaño en especificaciones
+          if (product.specifications && Array.isArray(product.specifications)) {
+            const sizeSpec = product.specifications.find(
+              spec => spec.name && spec.name.toLowerCase() === 'tamaño'
+            );
+            
+            if (sizeSpec && sizeSpec.value && sizeSpec.value.trim()) {
+              return advancedFilters.sizes.includes(sizeSpec.value.trim());
+            }
+          }
+          
+          return false; // Si no tiene tamaño en especificaciones, no pasa el filtro
+        });
       }
     }
 
@@ -339,10 +359,7 @@ export default function Catalog() {
   const hasActiveFilters = search.trim() !== "" || selectedCategory !== "all";
 
   // ✅ NUEVO: Detectar si estamos en categoría PERFUMES para mostrar filtros avanzados
-  const showAdvancedFilters = selectedCategory.toLowerCase() === 'perfumes' || 
-                              allProducts.some(p => p.categoryName?.toLowerCase() === 'perfumes' && 
-                                                   (selectedCategory === 'all' || 
-                                                    p.categoryName?.toLowerCase() === selectedCategory.toLowerCase()));
+  const showAdvancedFilters = selectedCategory.toLowerCase() === 'perfumes';
 
   const quickviewId = searchParams.get("quickview");
   const quickviewProduct = useMemo(() => {

@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Layers } from 'lucide-react';
 
+const INITIAL_DISPLAY_COUNT = 5; // 5 tipos inicialmente
+
 export default function TypeFilter({ products, selectedTypes = [], onFilterChange }) {
   const [types, setTypes] = useState([]);
+  const [showAll, setShowAll] = useState(false);
 
   // Extraer subcategorías únicas y contar productos
   useEffect(() => {
@@ -34,12 +37,14 @@ export default function TypeFilter({ products, selectedTypes = [], onFilterChang
     onFilterChange([]);
   };
 
+  // Mostrar 8 tipos inicialmente
+  const displayedTypes = showAll ? types : types.slice(0, INITIAL_DISPLAY_COUNT);
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#B88B35]" />
-          Tipo de Producto
+        <h3 className="font-semibold text-gray-900">
+          Tipo de Perfume
         </h3>
         {selectedTypes.length > 0 && (
           <button
@@ -52,9 +57,9 @@ export default function TypeFilter({ products, selectedTypes = [], onFilterChang
       </div>
 
       {/* Lista de tipos */}
-      <div className="space-y-2">
-        {types.length > 0 ? (
-          types.map(type => (
+      <div className={`space-y-2 ${types.length > INITIAL_DISPLAY_COUNT ? 'h-[180px] overflow-y-auto' : ''}`}>
+        {displayedTypes.length > 0 ? (
+          displayedTypes.map(type => (
             <label
               key={type.name}
               className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
@@ -79,6 +84,16 @@ export default function TypeFilter({ products, selectedTypes = [], onFilterChang
           </p>
         )}
       </div>
+
+      {/* Botón Ver todos/menos */}
+      {types.length > INITIAL_DISPLAY_COUNT && (
+        <button
+          onClick={() => setShowAll(!showAll)}
+          className="w-full text-sm text-[#B88B35] hover:text-[#967424] font-medium transition-colors"
+        >
+          {showAll ? 'Ver menos' : `Ver todos (${types.length})`}
+        </button>
+      )}
     </div>
   );
 }
