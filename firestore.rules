@@ -142,7 +142,17 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // 6. Servicio Técnico: TECHNICAL_SERVICES
+    // 6. Marcas: BRANDS
+    // ─────────────────────────────────────────────────────────────
+    match /brands/{brandId} {
+      // Cualquier visitante puede leer marcas para la galería pública
+      allow read: if true;
+      // Solo administradores pueden crear, modificar o eliminar marcas
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // 7. Servicio Técnico: TECHNICAL_SERVICES
     // ─────────────────────────────────────────────────────────────
     match /technical_services/{serviceId} {
       // Creación pública: el cliente anónimo registra su equipo para reparación.

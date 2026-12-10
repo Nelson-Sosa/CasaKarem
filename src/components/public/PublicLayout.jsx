@@ -162,6 +162,17 @@ export default function PublicLayout() {
               <span>Ofertas</span>
             </button>
 
+            {/* Marcas */}
+            <button
+              onClick={() => navigate("/marcas")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all active:scale-95 cursor-pointer"
+            >
+              <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+              </svg>
+              <span>Marcas</span>
+            </button>
+
             {/* Presupuesto */}
             <button
               onClick={() => setIsQuoteModalOpen(true)}
