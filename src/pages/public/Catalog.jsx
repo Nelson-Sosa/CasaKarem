@@ -466,18 +466,20 @@ export default function Catalog() {
             {showAdvancedFilters && (
               <button
                 onClick={() => setShowFilterSidebar(true)}
-                className="flex items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-xs ring-1 ring-border transition-all hover:border-[#B88B35]/50 hover:bg-[#FCF9F2]/50 hover:text-gray-900 lg:hidden"
+                className="flex items-center justify-center gap-2 rounded-lg bg-[#E30613] px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#c00510] active:scale-95 lg:hidden"
               >
-                <SlidersHorizontal className="h-4 w-4 text-[#8F6820]" />
+                <SlidersHorizontal className="h-5 w-5" />
                 <span>Filtros</span>
                 {(advancedFilters.brands?.length > 0 || 
-                  advancedFilters.types?.length > 0 || 
+                  advancedFilters.types?.length > 0 ||
+                  advancedFilters.sizes?.length > 0 ||
                   advancedFilters.priceMin !== undefined || 
                   advancedFilters.priceMax !== undefined) && (
-                  <span className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#E30613] text-xs font-bold text-white">
+                  <span className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold text-[#E30613]">
                     {(advancedFilters.priceMin !== undefined || advancedFilters.priceMax !== undefined ? 1 : 0) +
                      (advancedFilters.brands?.length || 0) +
-                     (advancedFilters.types?.length || 0)}
+                     (advancedFilters.types?.length || 0) +
+                     (advancedFilters.sizes?.length || 0)}
                   </span>
                 )}
               </button>
