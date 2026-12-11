@@ -33,7 +33,10 @@ function SubcategoryCarouselBase({
   const hasMore = totalCount > displayCount;
 
   return (
-    <section className="space-y-3 pb-8 border-b border-gray-100">
+    <section 
+      id={`subcategory-${subcategoryName.toLowerCase().replace(/\s+/g, '-')}`}
+      className="space-y-3 pb-8 border-b border-gray-100 scroll-mt-32"
+    >
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">

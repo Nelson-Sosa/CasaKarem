@@ -36,12 +36,18 @@ function CategoryNavigationBase({ categoriesGrouped = [], selectedCategory, onSe
     id: cat.name,
     label: cat.name,
     action: () => {
-      // Si tiene subcategorías, ir a la primera subcategoría
+      // Siempre ir a la categoría padre
+      onSelectCategory(cat.name);
+      
+      // Si tiene subcategorías, hacer scroll a la primera sección después de navegar
       if (cat.subcategories && cat.subcategories.length > 0) {
-        onSelectCategory(cat.subcategories[0].name);
-      } else {
-        // Si no tiene subcategorías, ir a la categoría principal
-        onSelectCategory(cat.name);
+        setTimeout(() => {
+          const firstSubcategoryId = `subcategory-${cat.subcategories[0].name.toLowerCase().replace(/\s+/g, '-')}`;
+          const firstSection = document.getElementById(firstSubcategoryId);
+          if (firstSection) {
+            firstSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }, 150);
       }
     },
     subcategories: cat.subcategories || [],
@@ -161,13 +167,27 @@ function CategoryNavigationBase({ categoriesGrouped = [], selectedCategory, onSe
             {/* Botón de acceso a toda la sección */}
             <button
               onClick={() => {
-                // Si tiene subcategorías, ir a la primera
-                if (hoveredNavItem.subcategories && hoveredNavItem.subcategories.length > 0) {
-                  onSelectCategory(hoveredNavItem.subcategories[0].name);
-                } else {
-                  hoveredNavItem.action();
+                // Si es "all" (Categorías), ir a todas
+                if (hoveredNavItem.id === "all") {
+                  onSelectCategory("all");
+                  setHoveredItem(null);
+                  return;
                 }
+                
+                // Para categorías principales, ir a la categoría padre
+                hoveredNavItem.action();
                 setHoveredItem(null);
+                
+                // Si tiene subcategorías, hacer scroll a la primera sección
+                if (hoveredNavItem.subcategories && hoveredNavItem.subcategories.length > 0) {
+                  setTimeout(() => {
+                    const firstSubcategoryId = `subcategory-${hoveredNavItem.subcategories[0].name.toLowerCase().replace(/\s+/g, '-')}`;
+                    const firstSection = document.getElementById(firstSubcategoryId);
+                    if (firstSection) {
+                      firstSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                  }, 150);
+                }
               }}
               className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-xs sm:text-sm font-bold text-[#E30613] transition-colors hover:bg-red-50"
             >
