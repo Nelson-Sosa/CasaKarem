@@ -305,6 +305,18 @@ export default function Footer({ onOpenQuoteModal }) {
                 </Link>
               </li>
               <li>
+                <Link
+                  to="/marcas"
+                  onClick={handleNav("/marcas")}
+                  className="group flex items-center gap-2 text-sm text-gray-700 font-medium transition-all hover:text-[#9C7428] hover:translate-x-1 duration-150"
+                >
+                  <svg className="h-4 w-4 text-[#B88B35] shrink-0 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+                  </svg>
+                  <span>Marcas</span>
+                </Link>
+              </li>
+              <li>
                 <button
                   type="button"
                   onClick={onOpenQuoteModal}
