@@ -35,7 +35,15 @@ function CategoryNavigationBase({ categoriesGrouped = [], selectedCategory, onSe
   const categoryItems = categoriesGrouped.map((cat) => ({
     id: cat.name,
     label: cat.name,
-    action: () => onSelectCategory(cat.name),
+    action: () => {
+      // Si tiene subcategorías, ir a la primera subcategoría
+      if (cat.subcategories && cat.subcategories.length > 0) {
+        onSelectCategory(cat.subcategories[0].name);
+      } else {
+        // Si no tiene subcategorías, ir a la categoría principal
+        onSelectCategory(cat.name);
+      }
+    },
     subcategories: cat.subcategories || [],
   }));
 
@@ -153,12 +161,17 @@ function CategoryNavigationBase({ categoriesGrouped = [], selectedCategory, onSe
             {/* Botón de acceso a toda la sección */}
             <button
               onClick={() => {
-                hoveredNavItem.action();
+                // Si tiene subcategorías, ir a la primera
+                if (hoveredNavItem.subcategories && hoveredNavItem.subcategories.length > 0) {
+                  onSelectCategory(hoveredNavItem.subcategories[0].name);
+                } else {
+                  hoveredNavItem.action();
+                }
                 setHoveredItem(null);
               }}
               className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-xs sm:text-sm font-bold text-[#E30613] transition-colors hover:bg-red-50"
             >
-              Ver {hoveredNavItem.label}
+              Explorar {hoveredNavItem.label}
             </button>
             <div className="mx-3 my-1 border-t border-slate-100" />
             
