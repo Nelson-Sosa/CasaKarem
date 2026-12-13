@@ -37,7 +37,7 @@ const STORE_SCHEDULE = [
 ];
 
 const STORE_INFO = {
-  address: "Tomás R. Pereira, Encarnación, Paraguay",
+  address: "Casa Karem, Av. San Roque (casi Av. Acceso Sur), Circuito Comercial de Encarnación — entre Shopping Osito y Shopping AYA.",
   googleMapsUrl: "https://maps.app.goo.gl/3um24Kn7n49CH5bbA",
   coordinates: { lat: -27.3297, lng: -55.8651 },
   phone: "+595 987 158146",
