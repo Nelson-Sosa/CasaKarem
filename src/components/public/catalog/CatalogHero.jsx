@@ -275,18 +275,15 @@ export default function CatalogHero() {
     if (dynamicBanners.length === 0) return STATIC_BANNERS;
 
     const mappedDynamic = dynamicBanners.map((b) => {
-      const desktopUrl = b.desktopImage?.url || b.mobileImage?.url;
-      const mobileUrl = b.mobileImage?.url || b.desktopImage?.url;
+      const imageUrl = b.desktopImage?.url || b.mobileImage?.url;
       const hasButton = Boolean(b.buttonText && b.buttonText.trim());
 
       return {
         id: `dyn-${b.id}`,
         isDynamic: true,
-        src: desktopUrl,
-        mobileSrc: mobileUrl,
-        hasCustomMobile: Boolean(b.mobileImage?.url),
+        src: imageUrl,
         width: b.desktopImage?.width || 1920,
-        height: b.desktopImage?.height || 600,
+        height: b.desktopImage?.height || 1080,
         alt: b.title || "Banner Casa Karem",
         objectPositionClass: "object-center",
         fitClass: "object-cover",
@@ -369,9 +366,7 @@ export default function CatalogHero() {
           ? handleCategoryClick(currentBanner.category, e)
           : handleScrollToCatalog()
       }
-      className={`group relative flex w-full ${
-        currentBanner.hasCustomMobile ? "aspect-square" : "aspect-[16/9]"
-      } md:aspect-auto md:h-[580px] lg:h-[650px] xl:h-[700px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border`}
+      className="group relative flex w-full aspect-[16/9] md:aspect-auto md:h-[580px] lg:h-[650px] xl:h-[700px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border"
     >
       {/* Banners con AnimatePresence para transiciones suaves */}
       <AnimatePresence mode="wait">

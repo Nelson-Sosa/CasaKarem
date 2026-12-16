@@ -18,15 +18,15 @@ export const ALLOWED_BANNER_MIME_TYPES = [
 export const BANNER_PRESETS = {
   desktop: {
     key: "desktop",
-    label: "Banner Desktop",
-    recommendedDimensions: "1920 × 600 px (proporción panorámica ~16:5 o 16:9)",
+    label: "Imagen del Banner",
+    recommendedDimensions: "1920 × 1080 px (proporción 16:9 — se adapta a notebook y celular)",
     maxWidth: 1920,
     quality: 0.83,
   },
   mobile: {
     key: "mobile",
     label: "Banner Móvil",
-    recommendedDimensions: "800 × 800 px o 800 × 1000 px (cuadrada / vertical)",
+    recommendedDimensions: "800 × 450 px (proporción 16:9)",
     maxWidth: 800,
     quality: 0.83,
   },

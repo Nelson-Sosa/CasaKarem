@@ -8,8 +8,6 @@ import {
   ArrowUp,
   ArrowDown,
   Image as ImageIcon,
-  Monitor,
-  Smartphone,
   Upload,
   X,
   Info,
@@ -39,7 +37,6 @@ import PageContainer from "../../components/layout/PageContainer";
 import SectionHeader from "../../components/ui/SectionHeader";
 
 function BannerImageSlot({
-  variant,
   storedImage,
   pendingOptimization,
   error,
@@ -47,9 +44,7 @@ function BannerImageSlot({
   onClear,
 }) {
   const inputRef = useRef(null);
-  const preset = BANNER_PRESETS[variant];
-  const isMobile = variant === "mobile";
-  const Icon = isMobile ? Smartphone : Monitor;
+  const preset = BANNER_PRESETS.desktop;
 
   const previewUrl = pendingOptimization?.previewUrl || storedImage?.url || null;
 
@@ -59,7 +54,7 @@ function BannerImageSlot({
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#8F6820] ring-1 ring-gray-200">
-            <Icon className="h-4 w-4" />
+            <ImageIcon className="h-4 w-4" />
           </span>
           <div>
             <p className="text-sm font-bold text-gray-800">{preset.label}</p>
@@ -93,7 +88,7 @@ function BannerImageSlot({
             : previewUrl
             ? "border-gray-200 hover:border-[#B88B35]"
             : "border-gray-300 hover:border-[#B88B35] hover:bg-[#FCF9F2]"
-        } ${isMobile ? "mx-auto w-full max-w-[240px] aspect-square" : "w-full aspect-[16/5]"}`}
+        } w-full aspect-[16/9]`}
       >
         {previewUrl ? (
           <>
@@ -113,10 +108,10 @@ function BannerImageSlot({
           <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 p-4 text-center">
             <Upload className="h-6 w-6 text-gray-400 group-hover:text-[#8F6820]" />
             <span className="text-xs font-semibold text-gray-700">
-              Seleccionar imagen {isMobile ? "móvil" : "desktop"}
+              Seleccionar imagen del banner
             </span>
             <span className="text-[11px] text-gray-400">
-              {isMobile ? "Formato cuadrado / vertical" : "Formato panorámico"}
+              Formato panorámico 16:9 (notebook y celular)
             </span>
           </div>
         )}
@@ -176,6 +171,9 @@ const EMPTY_FORM = {
   isActive: true,
 };
 
+// Cambiar a true para reactivar "Categoría al hacer clic" y "Texto del botón CTA"
+const ENABLE_BANNER_CTA_AND_CATEGORY = false;
+
 export default function Banners() {
   const { user } = useAuth();
   const [banners, setBanners] = useState([]);
@@ -186,11 +184,9 @@ export default function Banners() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [storedDesktop, setStoredDesktop] = useState(null);
-  const [storedMobile, setStoredMobile] = useState(null);
-  const [pendingDesktop, setPendingDesktop] = useState(null);
-  const [pendingMobile, setPendingMobile] = useState(null);
-  const [slotErrors, setSlotErrors] = useState({ desktop: null, mobile: null });
+  const [storedBannerImage, setStoredBannerImage] = useState(null);
+  const [pendingBannerImage, setPendingBannerImage] = useState(null);
+  const [imageError, setImageError] = useState(null);
   const [saving, setSaving] = useState(false);
 
   // Delete confirm
@@ -206,7 +202,7 @@ export default function Banners() {
     try {
       const [bannerList, catList] = await Promise.all([
         getAllBanners(),
-        getCategories().catch(() => []),
+        ENABLE_BANNER_CTA_AND_CATEGORY ? getCategories().catch(() => []) : Promise.resolve([]),
       ]);
       setBanners(bannerList);
       setCategories(
@@ -222,25 +218,22 @@ export default function Banners() {
     }
   }
 
-  function revokePendingUrls(d = pendingDesktop, m = pendingMobile) {
-    if (d?.previewUrl) URL.revokeObjectURL(d.previewUrl);
-    if (m?.previewUrl) URL.revokeObjectURL(m.previewUrl);
+  function revokePendingUrl(target = pendingBannerImage) {
+    if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
   }
 
   function openCreateModal() {
-    revokePendingUrls();
+    revokePendingUrl();
     setEditingBanner(null);
     setForm(EMPTY_FORM);
-    setStoredDesktop(null);
-    setStoredMobile(null);
-    setPendingDesktop(null);
-    setPendingMobile(null);
-    setSlotErrors({ desktop: null, mobile: null });
+    setStoredBannerImage(null);
+    setPendingBannerImage(null);
+    setImageError(null);
     setModalOpen(true);
   }
 
   function openEditModal(banner) {
-    revokePendingUrls();
+    revokePendingUrl();
     setEditingBanner(banner);
     setForm({
       title: banner.title || "",
@@ -248,55 +241,39 @@ export default function Banners() {
       buttonText: banner.buttonText || "",
       isActive: banner.isActive !== false,
     });
-    setStoredDesktop(banner.desktopImage || null);
-    setStoredMobile(banner.mobileImage || null);
-    setPendingDesktop(null);
-    setPendingMobile(null);
-    setSlotErrors({ desktop: null, mobile: null });
+    setStoredBannerImage(banner.desktopImage || banner.mobileImage || null);
+    setPendingBannerImage(null);
+    setImageError(null);
     setModalOpen(true);
   }
 
   function closeModal() {
     if (saving) return;
-    revokePendingUrls();
-    setPendingDesktop(null);
-    setPendingMobile(null);
+    revokePendingUrl();
+    setPendingBannerImage(null);
     setModalOpen(false);
     setEditingBanner(null);
   }
 
-  async function handleSelectVariantFile(variant, file) {
-    setSlotErrors((prev) => ({ ...prev, [variant]: null }));
+  async function handleSelectBannerFile(file) {
+    setImageError(null);
     try {
-      const result = await optimizeBannerToWebP(file, variant);
+      const result = await optimizeBannerToWebP(file, "desktop");
       const previewUrl = URL.createObjectURL(result.file);
-      const nextPending = { ...result, previewUrl };
-
-      if (variant === "desktop") {
-        if (pendingDesktop?.previewUrl) URL.revokeObjectURL(pendingDesktop.previewUrl);
-        setPendingDesktop(nextPending);
-      } else {
-        if (pendingMobile?.previewUrl) URL.revokeObjectURL(pendingMobile.previewUrl);
-        setPendingMobile(nextPending);
-      }
+      revokePendingUrl();
+      setPendingBannerImage({ ...result, previewUrl });
     } catch (err) {
       const msg = err?.message || "No se pudo procesar la imagen.";
-      setSlotErrors((prev) => ({ ...prev, [variant]: msg }));
+      setImageError(msg);
       toast.error(msg);
     }
   }
 
-  function handleClearVariant(variant) {
-    setSlotErrors((prev) => ({ ...prev, [variant]: null }));
-    if (variant === "desktop") {
-      if (pendingDesktop?.previewUrl) URL.revokeObjectURL(pendingDesktop.previewUrl);
-      setPendingDesktop(null);
-      setStoredDesktop(null);
-    } else {
-      if (pendingMobile?.previewUrl) URL.revokeObjectURL(pendingMobile.previewUrl);
-      setPendingMobile(null);
-      setStoredMobile(null);
-    }
+  function handleClearBannerImage() {
+    setImageError(null);
+    revokePendingUrl();
+    setPendingBannerImage(null);
+    setStoredBannerImage(null);
   }
 
   async function handleSubmit(e) {
@@ -307,31 +284,24 @@ export default function Banners() {
       return;
     }
 
-    const hasDesktop = Boolean(pendingDesktop || storedDesktop?.url);
-    const hasMobile = Boolean(pendingMobile || storedMobile?.url);
-
-    if (!hasDesktop && !hasMobile) {
-      toast.error("Debés subir al menos una imagen (Desktop o Móvil).");
+    const hasImage = Boolean(pendingBannerImage || storedBannerImage?.url);
+    if (!hasImage) {
+      toast.error("Debés subir una imagen para el banner.");
       return;
     }
 
     setSaving(true);
     try {
-      const [uploadedDesktop, uploadedMobile] = await Promise.all([
-        pendingDesktop
-          ? uploadOptimizedBannerFile(pendingDesktop.file, pendingDesktop)
-          : Promise.resolve(storedDesktop),
-        pendingMobile
-          ? uploadOptimizedBannerFile(pendingMobile.file, pendingMobile)
-          : Promise.resolve(storedMobile),
-      ]);
+      const uploadedImage = pendingBannerImage
+        ? await uploadOptimizedBannerFile(pendingBannerImage.file, pendingBannerImage)
+        : storedBannerImage;
 
       const payload = {
         title: form.title.trim(),
-        category: form.category || null,
-        buttonText: form.buttonText.trim(),
-        desktopImage: uploadedDesktop || null,
-        mobileImage: uploadedMobile || null,
+        category: ENABLE_BANNER_CTA_AND_CATEGORY ? form.category || null : null,
+        buttonText: ENABLE_BANNER_CTA_AND_CATEGORY ? form.buttonText.trim() : "",
+        desktopImage: uploadedImage || null,
+        mobileImage: null,
         isActive: form.isActive,
         order: editingBanner ? editingBanner.order : banners.length,
       };
@@ -405,7 +375,7 @@ export default function Banners() {
   return (
     <PageContainer
       title="Banners Publicitarios"
-      description="Gestiona los banners del carrusel principal con versión optimizada para escritorio y móvil"
+      description="Gestiona los banners del carrusel principal optimizados automáticamente para notebook y móvil"
     >
       <div className="space-y-6">
         <SectionHeader
@@ -500,40 +470,20 @@ export default function Banners() {
                       </button>
                     </div>
 
-                    {/* Miniaturas Desktop + Móvil */}
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="space-y-1">
-                        <div className="h-16 w-40 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-                          {banner.desktopImage?.url ? (
-                            <img
-                              src={banner.desktopImage.url}
-                              alt={`${banner.title} Desktop`}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-[10px] text-gray-400">
-                              Sin Desktop
-                            </div>
-                          )}
-                        </div>
-                        <p className="text-[10px] text-center font-medium text-gray-500">Desktop</p>
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="h-16 w-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-                          {banner.mobileImage?.url ? (
-                            <img
-                              src={banner.mobileImage.url}
-                              alt={`${banner.title} Móvil`}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-[10px] text-gray-400 text-center px-1">
-                              Fallback
-                            </div>
-                          )}
-                        </div>
-                        <p className="text-[10px] text-center font-medium text-gray-500">Móvil</p>
+                    {/* Miniatura del banner */}
+                    <div className="shrink-0">
+                      <div className="h-16 w-28 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                        {banner.desktopImage?.url || banner.mobileImage?.url ? (
+                          <img
+                            src={banner.desktopImage?.url || banner.mobileImage?.url}
+                            alt={banner.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[10px] text-gray-400">
+                            Sin imagen
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -559,19 +509,21 @@ export default function Banners() {
                         )}
                       </div>
 
-                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
-                        <span>
-                          Destino:{" "}
-                          <strong className="text-gray-700">
-                            {banner.category || "Catálogo general"}
-                          </strong>
-                        </span>
-                        {banner.buttonText && (
+                      {ENABLE_BANNER_CTA_AND_CATEGORY && (
+                        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
                           <span>
-                            Botón: <strong className="text-gray-700">{banner.buttonText}</strong>
+                            Destino:{" "}
+                            <strong className="text-gray-700">
+                              {banner.category || "Catálogo general"}
+                            </strong>
                           </span>
-                        )}
-                      </div>
+                          {banner.buttonText && (
+                            <span>
+                              Botón: <strong className="text-gray-700">{banner.buttonText}</strong>
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -665,60 +617,52 @@ export default function Banners() {
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="banner-cat" className="block text-sm font-medium text-gray-700">
-                    Categoría al hacer clic <span className="font-normal text-gray-400">(opcional)</span>
-                  </label>
-                  <select
-                    id="banner-cat"
-                    value={form.category}
-                    onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                    className="mt-1 block w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-[#B88B35] focus:ring-2 focus:ring-[#B88B35]/20"
-                  >
-                    <option value="">Todo el catálogo (sin filtro)</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {ENABLE_BANNER_CTA_AND_CATEGORY && (
+                  <>
+                    <div>
+                      <label htmlFor="banner-cat" className="block text-sm font-medium text-gray-700">
+                        Categoría al hacer clic <span className="font-normal text-gray-400">(opcional)</span>
+                      </label>
+                      <select
+                        id="banner-cat"
+                        value={form.category}
+                        onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+                        className="mt-1 block w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-[#B88B35] focus:ring-2 focus:ring-[#B88B35]/20"
+                      >
+                        <option value="">Todo el catálogo (sin filtro)</option>
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                <div>
-                  <label htmlFor="banner-btn" className="block text-sm font-medium text-gray-700">
-                    Texto del botón CTA <span className="font-normal text-gray-400">(opcional)</span>
-                  </label>
-                  <input
-                    id="banner-btn"
-                    type="text"
-                    value={form.buttonText}
-                    onChange={(e) => setForm((p) => ({ ...p, buttonText: e.target.value }))}
-                    placeholder="Ej: Comprar ahora (dejar vacío si no lleva botón)"
-                    className="mt-1 block w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-[#B88B35] focus:ring-2 focus:ring-[#B88B35]/20"
-                  />
-                </div>
+                    <div>
+                      <label htmlFor="banner-btn" className="block text-sm font-medium text-gray-700">
+                        Texto del botón CTA <span className="font-normal text-gray-400">(opcional)</span>
+                      </label>
+                      <input
+                        id="banner-btn"
+                        type="text"
+                        value={form.buttonText}
+                        onChange={(e) => setForm((p) => ({ ...p, buttonText: e.target.value }))}
+                        placeholder="Ej: Comprar ahora (dejar vacío si no lleva botón)"
+                        className="mt-1 block w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-[#B88B35] focus:ring-2 focus:ring-[#B88B35]/20"
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
-              {/* Doble subida: Desktop + Móvil */}
-              <div className="space-y-4">
-                <BannerImageSlot
-                  variant="desktop"
-                  storedImage={storedDesktop}
-                  pendingOptimization={pendingDesktop}
-                  error={slotErrors.desktop}
-                  onSelectFile={(file) => handleSelectVariantFile("desktop", file)}
-                  onClear={() => handleClearVariant("desktop")}
-                />
-
-                <BannerImageSlot
-                  variant="mobile"
-                  storedImage={storedMobile}
-                  pendingOptimization={pendingMobile}
-                  error={slotErrors.mobile}
-                  onSelectFile={(file) => handleSelectVariantFile("mobile", file)}
-                  onClear={() => handleClearVariant("mobile")}
-                />
-              </div>
+              {/* Carga única responsiva */}
+              <BannerImageSlot
+                storedImage={storedBannerImage}
+                pendingOptimization={pendingBannerImage}
+                error={imageError}
+                onSelectFile={handleSelectBannerFile}
+                onClear={handleClearBannerImage}
+              />
 
               {/* Estado activo */}
               <label className="flex items-center gap-3 cursor-pointer">
