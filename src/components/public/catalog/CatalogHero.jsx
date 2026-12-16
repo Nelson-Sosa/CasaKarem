@@ -1,9 +1,10 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
+import { getActiveBanners } from "../../../services/bannerService";
 
-const BANNERS = [
+const STATIC_BANNERS = [
   {
     id: 1,
     src: "/bannerPerfumesMejorado.jpg",
@@ -248,9 +249,57 @@ const BANNERS = [
 ];
 
 export default function CatalogHero() {
+  const [dynamicBanners, setDynamicBanners] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Cargar banners dinámicos autogestionables; si no hay o falla, mantiene STATIC_BANNERS
+  useEffect(() => {
+    let mounted = true;
+    getActiveBanners()
+      .then((items) => {
+        if (!mounted || !Array.isArray(items) || items.length === 0) return;
+        setDynamicBanners(items);
+        setCurrentIndex(0);
+      })
+      .catch(() => {
+        // Fallback silencioso a banners estáticos
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const activeBanners = useMemo(() => {
+    if (dynamicBanners.length === 0) return STATIC_BANNERS;
+
+    return dynamicBanners.map((b) => {
+      const desktopUrl = b.desktopImage?.url || b.mobileImage?.url;
+      const mobileUrl = b.mobileImage?.url || b.desktopImage?.url;
+      const hasButton = Boolean(b.buttonText && b.buttonText.trim());
+
+      return {
+        id: `dyn-${b.id}`,
+        isDynamic: true,
+        src: desktopUrl,
+        mobileSrc: mobileUrl,
+        hasCustomMobile: Boolean(b.mobileImage?.url),
+        width: b.desktopImage?.width || 1920,
+        height: b.desktopImage?.height || 600,
+        alt: b.title || "Banner Casa Karem",
+        objectPositionClass: "object-center",
+        fitClass: "object-cover",
+        hasButton,
+        category: b.category || null,
+        clickNavigatesToCategory: true,
+        buttonText: b.buttonText || "",
+        buttonWrapperClass: "left-1/2 -translate-x-1/2 bottom-[10%] md:bottom-[10%]",
+        buttonClass:
+          "whitespace-nowrap rounded-lg bg-[#E30613] px-4 py-1.5 sm:px-6 sm:py-2 md:px-8 md:py-3 text-xs md:text-base font-bold uppercase tracking-wider text-white shadow-xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
+      };
+    });
+  }, [dynamicBanners]);
 
   const handleScrollToCatalog = () => {
     const el = document.getElementById("catalogo-completo");
@@ -279,13 +328,13 @@ export default function CatalogHero() {
 
   const goToPrevious = (e) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev === 0 ? BANNERS.length - 1 : prev - 1));
+    setCurrentIndex((prev) => (prev === 0 ? activeBanners.length - 1 : prev - 1));
     setIsAutoPlaying(false);
   };
 
   const goToNext = (e) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev === BANNERS.length - 1 ? 0 : prev + 1));
+    setCurrentIndex((prev) => (prev === activeBanners.length - 1 ? 0 : prev + 1));
     setIsAutoPlaying(false);
   };
 
@@ -295,18 +344,20 @@ export default function CatalogHero() {
     setIsAutoPlaying(false);
   };
 
-  // Auto-play cada 5 segundos
+  // Auto-play cada 5 segundos (si hay más de 1 banner)
   useEffect(() => {
-    if (!isAutoPlaying) return;
+    if (!isAutoPlaying || activeBanners.length <= 1) return;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev === BANNERS.length - 1 ? 0 : prev + 1));
+      setCurrentIndex((prev) => (prev >= activeBanners.length - 1 ? 0 : prev + 1));
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+  }, [isAutoPlaying, activeBanners.length]);
 
-  const currentBanner = BANNERS[currentIndex];
+  const safeIndex = currentIndex < activeBanners.length ? currentIndex : 0;
+  const currentBanner = activeBanners[safeIndex];
+  const isFirstSlide = safeIndex === 0;
 
   return (
     <div
@@ -315,12 +366,14 @@ export default function CatalogHero() {
           ? handleCategoryClick(currentBanner.category, e)
           : handleScrollToCatalog()
       }
-      className="group relative flex w-full aspect-[16/9] md:aspect-auto md:h-[580px] lg:h-[650px] xl:h-[700px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border"
+      className={`group relative flex w-full ${
+        currentBanner.hasCustomMobile ? "aspect-square" : "aspect-[16/9]"
+      } md:aspect-auto md:h-[580px] lg:h-[650px] xl:h-[700px] cursor-pointer flex-col justify-center overflow-hidden rounded-2xl shadow-sm ring-1 ring-border`}
     >
       {/* Banners con AnimatePresence para transiciones suaves */}
       <AnimatePresence mode="wait">
-        {currentBanner.id === 3 ? (
-          /* Banner 3 con background-image para notebook */
+        {!currentBanner.isDynamic && currentBanner.id === 3 ? (
+          /* Banner 3 estático con background-image para notebook */
           <motion.div
             key={currentBanner.id}
             initial={{ opacity: 0 }}
@@ -330,33 +383,48 @@ export default function CatalogHero() {
             className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.02]"
             style={{
               backgroundImage: `url(${currentBanner.src})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center 14%',
-              backgroundRepeat: 'no-repeat',
+              backgroundSize: "cover",
+              backgroundPosition: "center 14%",
+              backgroundRepeat: "no-repeat",
             }}
           />
         ) : (
-          <motion.img
+          <motion.div
             key={currentBanner.id}
-            src={currentBanner.src}
-            srcSet={currentBanner.srcSet}
-            alt={currentBanner.alt}
-            width="1920"
-            height="1080"
-            fetchPriority="high"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
-            className={`absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.02] ${currentBanner.fitClass || "object-cover"} ${currentBanner.objectPositionClass}`}
-          />
+            className="absolute inset-0 h-full w-full"
+          >
+            <picture className="block h-full w-full">
+              {currentBanner.mobileSrc && (
+                <source media="(max-width: 767px)" srcSet={currentBanner.mobileSrc} />
+              )}
+              {!currentBanner.mobileSrc && currentBanner.srcSet && (
+                <source srcSet={currentBanner.srcSet} sizes={currentBanner.sizes} />
+              )}
+              <img
+                src={currentBanner.src}
+                alt={currentBanner.alt}
+                width={currentBanner.width || 1920}
+                height={currentBanner.height || 1080}
+                loading={isFirstSlide ? "eager" : "lazy"}
+                fetchPriority={isFirstSlide ? "high" : "low"}
+                decoding={isFirstSlide ? "sync" : "async"}
+                className={`h-full w-full transition-transform duration-700 group-hover:scale-[1.02] ${
+                  currentBanner.fitClass || "object-cover"
+                } ${currentBanner.objectPositionClass}`}
+              />
+            </picture>
+          </motion.div>
         )}
       </AnimatePresence>
 
       {/* Overlay sutil */}
       <div className="absolute inset-0 bg-black/5 transition-colors duration-300 group-hover:bg-transparent" />
 
-      {/* Botón "COMPRAR AHORA" ROJO */}
+      {/* Botón CTA */}
       {currentBanner.hasButton && (
         <div className="absolute inset-0 z-10 pointer-events-none">
           <div className={`absolute pointer-events-auto ${currentBanner.buttonWrapperClass}`}>
@@ -375,38 +443,42 @@ export default function CatalogHero() {
         </div>
       )}
 
-      {/* Botones de navegación - Estilo Compulandia */}
-      <button
-        onClick={goToPrevious}
-        className="absolute left-4 top-1/2 z-20 -translate-y-1/2 hidden md:flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow-lg backdrop-blur-sm transition-all hover:bg-white hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
-        aria-label="Banner anterior"
-      >
-        <ChevronLeft className="h-6 w-6" />
-      </button>
-
-      <button
-        onClick={goToNext}
-        className="absolute right-4 top-1/2 z-20 -translate-y-1/2 hidden md:flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow-lg backdrop-blur-sm transition-all hover:bg-white hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
-        aria-label="Banner siguiente"
-      >
-        <ChevronRight className="h-6 w-6" />
-      </button>
-
-      {/* Indicadores de puntos - Estilo Compulandia */}
-      <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-2">
-        {BANNERS.map((banner, index) => (
+      {/* Botones de navegación (solo si hay más de 1 banner) */}
+      {activeBanners.length > 1 && (
+        <>
           <button
-            key={banner.id}
-            onClick={(e) => goToSlide(index, e)}
-            className={`h-2.5 rounded-full transition-all duration-300 ${
-              index === currentIndex
-                ? "w-8 bg-white"
-                : "w-2.5 bg-white/50 hover:bg-white/80"
-            }`}
-            aria-label={`Ir a banner ${index + 1}`}
-          />
-        ))}
-      </div>
+            onClick={goToPrevious}
+            className="absolute left-4 top-1/2 z-20 -translate-y-1/2 hidden md:flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow-lg backdrop-blur-sm transition-all hover:bg-white hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
+            aria-label="Banner anterior"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+
+          <button
+            onClick={goToNext}
+            className="absolute right-4 top-1/2 z-20 -translate-y-1/2 hidden md:flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow-lg backdrop-blur-sm transition-all hover:bg-white hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
+            aria-label="Banner siguiente"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+
+          {/* Indicadores de puntos */}
+          <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-2">
+            {activeBanners.map((banner, index) => (
+              <button
+                key={banner.id}
+                onClick={(e) => goToSlide(index, e)}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  index === safeIndex
+                    ? "w-8 bg-white"
+                    : "w-2.5 bg-white/50 hover:bg-white/80"
+                }`}
+                aria-label={`Ir a banner ${index + 1}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

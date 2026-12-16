@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Coins,
   Award,
+  Image as ImageIcon,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
@@ -22,6 +23,7 @@ const mainNav = [
   { name: "Productos", href: "/admin/productos", icon: Package },
   { name: "Categorías", href: "/admin/categorias", icon: Tags },
   { name: "Marcas", href: "/admin/marcas", icon: Award },
+  { name: "Banners", href: "/admin/banners", icon: ImageIcon },
   { name: "Cotización de Monedas", href: "/admin/cotizaciones", icon: Coins },
 ];
 

@@ -142,12 +142,19 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // 6. Marcas: BRANDS
+    // 6. Marcas y Banners: BRANDS & BANNERS
     // ─────────────────────────────────────────────────────────────
     match /brands/{brandId} {
       // Cualquier visitante puede leer marcas para la galería pública
       allow read: if true;
       // Solo administradores pueden crear, modificar o eliminar marcas
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      // Cualquier visitante puede leer los banners publicitarios del storefront
+      allow read: if true;
+      // Solo administradores pueden crear, modificar o eliminar banners
       allow create, update, delete: if isAdmin();
     }
 
