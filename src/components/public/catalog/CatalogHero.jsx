@@ -274,7 +274,7 @@ export default function CatalogHero() {
   const activeBanners = useMemo(() => {
     if (dynamicBanners.length === 0) return STATIC_BANNERS;
 
-    return dynamicBanners.map((b) => {
+    const mappedDynamic = dynamicBanners.map((b) => {
       const desktopUrl = b.desktopImage?.url || b.mobileImage?.url;
       const mobileUrl = b.mobileImage?.url || b.desktopImage?.url;
       const hasButton = Boolean(b.buttonText && b.buttonText.trim());
@@ -299,6 +299,9 @@ export default function CatalogHero() {
           "whitespace-nowrap rounded-lg bg-[#E30613] px-4 py-1.5 sm:px-6 sm:py-2 md:px-8 md:py-3 text-xs md:text-base font-bold uppercase tracking-wider text-white shadow-xl transition-all hover:bg-[#C20510] hover:shadow-[0_10px_40px_rgba(227,6,19,0.5)] hover:scale-[1.03] active:scale-[0.98] cursor-pointer",
       };
     });
+
+    // Combina los banners dinámicos activos con los estáticos existentes para conservar todo el carrusel
+    return [...mappedDynamic, ...STATIC_BANNERS];
   }, [dynamicBanners]);
 
   const handleScrollToCatalog = () => {
