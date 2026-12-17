@@ -198,54 +198,6 @@ const STATIC_BANNERS = [
     category: null, // null = navega al catálogo completo
     clickNavigatesToCategory: true,
   },
-  {
-    // ============================================================================
-    // BANNER 7: iPhone Collection (banneriPhone.webp)
-    // ============================================================================
-    // Especificaciones técnicas COMPLETAS:
-    // - Imagen: 1920x1080px (16:9) - banneriPhone.webp
-    // - 100% Responsivo optimizado para móviles, notebooks, monitores 22"+
-    // - Mobile: Altura mínima confortable (220-300px), enfoque en contenido central
-    //           NO se achica a tira horizontal diminuta
-    // - Notebook: Ancho completo sin scroll lateral, altura balanceada (1024-1440px)
-    // - Monitor 22"+: Max-height controlado (500-600px), centrado perfecto (>1920px)
-    // - Carga responsiva con srcset (800px móvil, 1920px desktop)
-    // - Object-fit cover para mantener proporción sin deformación
-    // - Clickeable 100% responsivo
-    // ============================================================================
-    id: 7,
-    src: "/banneriPhone.webp",
-    
-    // Carga responsiva optimizada:
-    // - Mobile: versión 800px (peso reducido, carga rápida en 3G/4G)
-    // - Desktop: versión 1920px (calidad completa HD)
-    srcSet: "/banneriPhone.webp 1920w, /banneriPhone.webp 800w",
-    sizes: "(max-width: 768px) 800px, 1920px",
-    
-    alt: "Casa Karem - iPhone Collection - Tecnología Apple Premium",
-    
-    // Posicionamiento responsivo progresivo por breakpoint:
-    // Mobile (< 640px): center 40% - Enfoca productos iPhone centrales
-    //                   Oculta márgenes vacíos laterales de forma natural
-    //                   Altura mínima garantiza legibilidad (no se ve diminuto)
-    // Small (640-767px): center 42% - Ajuste intermedio para tablets pequeños
-    // Tablet (768-1023px): center 45% - Más altura visible en vertical
-    // Notebook (1024-1279px): center center - Centrado perfecto horizontal/vertical
-    // Notebook L (1280-1535px): center center - Mantiene centrado
-    // Monitor 22"+ (≥ 1536px): center center - Centrado absoluto con max-height
-    objectPositionClass: "object-[center_40%] sm:object-[center_42%] md:object-[center_45%] lg:object-center xl:object-center 2xl:object-center",
-    
-    // object-cover: Cubre todo el contenedor manteniendo proporción 16:9
-    // Sin deformaciones, recorte inteligente en bordes
-    // Mantiene legibilidad en todos los dispositivos
-    fitClass: "object-cover",
-    
-    // Interacción: Todo el banner clickeable
-    // Navega al catálogo de tecnología/electrónica
-    hasButton: false,
-    category: null, // null = catálogo completo (o "TECNOLOGIA" si existe)
-    clickNavigatesToCategory: true,
-  },
 ];
 
 export default function CatalogHero() {

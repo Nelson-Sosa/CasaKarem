@@ -51,6 +51,7 @@ const Clients = lazyWithRetry(() => import("./pages/admin/Clients"));
 const ClientDetail = lazyWithRetry(() => import("./pages/admin/ClientDetail"));
 const Pedidos = lazyWithRetry(() => import("./pages/admin/Pedidos"));
 const CurrencySettings = lazyWithRetry(() => import("./pages/admin/CurrencySettings"));
+const ScheduleSettings = lazyWithRetry(() => import("./pages/admin/ScheduleSettings"));
 const BannersAdmin = lazyWithRetry(() => import("./pages/admin/Banners"));
 const CartPublic = lazyWithRetry(() => import("./pages/public/CartPublic"));
 const Wishlist = lazyWithRetry(() => import("./pages/public/Wishlist"));
@@ -112,6 +113,7 @@ function App() {
               <Route path="marcas" element={<BrandsAdmin />} />
               <Route path="banners" element={<BannersAdmin />} />
               <Route path="cotizaciones" element={<CurrencySettings />} />
+              <Route path="horarios" element={<ScheduleSettings />} />
             </Route>
 
             <Route path="/catalogo" element={<PublicLayout />}>

@@ -21,6 +21,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { BRAND } from "../../config/brand";
 import BrandLogo from "../ui/BrandLogo";
 import { ParaguayFlag } from "../ui/CountryFlags";
+import { getStoreSchedule, DEFAULT_STORE_SCHEDULE } from "../../services/settingsService";
 
 /* ── Iconos SVG oficiales ─────────────────────────────────────────── */
 
@@ -44,17 +45,6 @@ const TikTokIcon = ({ size = 22 }) => (
     <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.69a8.14 8.14 0 0 0 4.77 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/>
   </svg>
 );
-
-/* Horarios oficiales ordenados */
-const STORE_SCHEDULE = [
-  { day: "Lunes", hours: "07:30 – 17:00", dayIndex: 1 },
-  { day: "Martes", hours: "07:30 – 17:00", dayIndex: 2 },
-  { day: "Miércoles", hours: "07:30 – 17:00", dayIndex: 3 },
-  { day: "Jueves", hours: "07:30 – 17:00", dayIndex: 4 },
-  { day: "Viernes", hours: "07:30 – 17:00", dayIndex: 5 },
-  { day: "Sábado", hours: "07:30 – 17:00", dayIndex: 6 },
-  { day: "Domingo", hours: "Cerrado", isClosed: true, dayIndex: 0 },
-];
 
 /** WhatsApp – logo oficial */
 const WhatsAppIcon = ({ size = 20 }) => (
@@ -123,9 +113,24 @@ const FooterAccordion = ({ title, children, defaultOpen = false }) => {
 export default function Footer({ onOpenQuoteModal }) {
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [storeSchedule, setStoreSchedule] = useState(DEFAULT_STORE_SCHEDULE);
   const location = useLocation();
   const navigate = useNavigate();
   const todayIndex = new Date().getDay();
+
+  useEffect(() => {
+    let active = true;
+    getStoreSchedule()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setStoreSchedule(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleNav = (targetPath, scrollToElId = null) => (e) => {
     const isSamePath = location.pathname === targetPath;
@@ -613,7 +618,7 @@ export default function Footer({ onOpenQuoteModal }) {
 
                 {/* Tabla ordenada y nítida */}
                 <div className="rounded-xl bg-[#FCF9F2] p-3 sm:p-3.5 border border-[#B88B35]/30 text-xs sm:text-sm shadow-xs space-y-1 text-left">
-                  {STORE_SCHEDULE.map((item) => {
+                  {storeSchedule.map((item) => {
                     const isToday = item.dayIndex === todayIndex;
                     return (
                       <div

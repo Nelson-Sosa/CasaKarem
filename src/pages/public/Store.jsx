@@ -1,7 +1,8 @@
 import { MapPin, Clock, Phone, Star, Navigation, Camera } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ParaguayFlag } from "../../components/ui/CountryFlags";
+import { getStoreSchedule, DEFAULT_STORE_SCHEDULE } from "../../services/settingsService";
 
 /** WhatsApp oficial icon */
 const WhatsAppIcon = ({ size = 20 }) => (
@@ -26,16 +27,6 @@ const STORE_IMAGES = [
   }
 ];
 
-const STORE_SCHEDULE = [
-  { day: "Lunes", hours: "07:30 – 17:00" },
-  { day: "Martes", hours: "07:30 – 17:00" },
-  { day: "Miércoles", hours: "07:30 – 17:00" },
-  { day: "Jueves", hours: "07:30 – 17:00" },
-  { day: "Viernes", hours: "07:30 – 17:00" },
-  { day: "Sábado", hours: "07:30 – 17:00" },
-  { day: "Domingo", hours: "Cerrado", isClosed: true },
-];
-
 const STORE_INFO = {
   address: "Casa Karem, Av. San Roque (casi Av. Acceso Sur), Circuito Comercial de Encarnación — entre Shopping Osito y Shopping AYA.",
   googleMapsUrl: "https://maps.app.goo.gl/qqbrJB2oc4VyuTdN6",
@@ -54,8 +45,23 @@ const STORE_INFO = {
 
 export default function Store() {
   const [selectedImage, setSelectedImage] = useState(null);
+  const [storeSchedule, setStoreSchedule] = useState(DEFAULT_STORE_SCHEDULE);
 
   const todayIndex = new Date().getDay();
+
+  useEffect(() => {
+    let active = true;
+    getStoreSchedule()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setStoreSchedule(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-[#FCF9F2]">
@@ -264,7 +270,7 @@ export default function Store() {
             </div>
             
             <div className="space-y-3">
-              {STORE_SCHEDULE.map((schedule, index) => {
+              {storeSchedule.map((schedule, index) => {
                 const isToday = index === (todayIndex === 0 ? 6 : todayIndex - 1);
                 return (
                   <div
