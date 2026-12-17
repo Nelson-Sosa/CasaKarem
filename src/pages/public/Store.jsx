@@ -38,8 +38,8 @@ const STORE_SCHEDULE = [
 
 const STORE_INFO = {
   address: "Casa Karem, Av. San Roque (casi Av. Acceso Sur), Circuito Comercial de Encarnación — entre Shopping Osito y Shopping AYA.",
-  googleMapsUrl: "https://maps.app.goo.gl/3um24Kn7n49CH5bbA",
-  coordinates: { lat: -27.3297, lng: -55.8651 },
+  googleMapsUrl: "https://maps.app.goo.gl/qqbrJB2oc4VyuTdN6",
+  coordinates: { lat: -27.3613567, lng: -55.8521902 },
   phone: "+595 987 158146",
   whatsapp: "595987158146",
   description: "Desde 1992, acercándote lo mejor en electrónica y perfumería, con calidad, confianza y atención cercana. ¡Gracias por ser parte de nuestra historia!",
@@ -333,7 +333,7 @@ export default function Store() {
           
           <div className="overflow-hidden rounded-2xl border border-[#B88B35]/30 shadow-xl">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3540.8826341234567!2d-55.8673!3d-27.3297!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjfCsDE5JzQ2LjkiUyA1NcKwNTInMDIuMyJX!5e0!3m2!1ses!2spy!4v1234567890"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3540.6835795027!2d-55.85219!3d-27.3613567!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9457bff2133d3ceb%3A0x83e973b64513c95!2sCasa%20Karem!5e0!3m2!1ses-419!2spy!4v1734479000000!5m2!1ses-419!2spy"
               width="100%"
               height="450"
               style={{ border: 0 }}
