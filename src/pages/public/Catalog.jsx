@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { Search, SlidersHorizontal, X, Package, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { SlidersHorizontal, X, Package, ArrowUpDown, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { subscribeToActiveProducts } from "../../services/publicProductService";
 import { getCategoriesGrouped } from "../../services/categoryService";
+import { getWhatsappNumber } from "../../services/settingsService";
 import { useCurrency } from "../../context/CurrencyContext";
 import ProductCard from "../../components/public/ProductCard";
 import ProductQuickView from "../../components/public/ProductQuickView";
@@ -30,6 +31,17 @@ export default function Catalog() {
   const [categories, setCategories] = useState([]);
   const [categoriesGrouped, setCategoriesGrouped] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [whatsappPhone, setWhatsappPhone] = useState(
+    (import.meta.env.VITE_WHATSAPP_NUMBER || "595987158146").replace(/\D/g, "")
+  );
+
+  useEffect(() => {
+    getWhatsappNumber()
+      .then((num) => {
+        if (num) setWhatsappPhone(num.replace(/\D/g, ""));
+      })
+      .catch(() => {});
+  }, []);
 
   // Estados locales sincronizados con la URL
   const [search, setSearch] = useState(searchParams.get("q") || "");
@@ -572,41 +584,69 @@ export default function Catalog() {
         )}
 
         {/* Empty state */}
-        {!loading && displayProducts.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 rounded-2xl border border-dashed border-gray-300 bg-gray-50">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
-              {search || selectedCategory !== "all" ? (
-                <Search className="h-8 w-8 text-gray-400" />
-              ) : (
-                <Package className="h-8 w-8 text-gray-400" />
+        {!loading && displayProducts.length === 0 && (() => {
+          const hasActiveFilter = Boolean(search || selectedCategory !== "all");
+          const trimmedSearch = search.trim();
+          const whatsappMessage = trimmedSearch
+            ? `Hola Casa Karem, estoy buscando el producto "${trimmedSearch}"${
+                selectedCategory !== "all" ? ` (categoría: ${selectedCategory})` : ""
+              }. ¿Tienen disponibilidad o pueden conseguirlo?`
+            : `Hola Casa Karem, quiero consultar por productos disponibles${
+                selectedCategory !== "all" ? ` en la categoría ${selectedCategory}` : ""
+              }.`;
+          const whatsappHref = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
+            whatsappMessage
+          )}`;
+
+          return (
+            <div className="flex flex-col items-center justify-center px-4 py-20 rounded-2xl border border-dashed border-gray-300 bg-gray-50">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
+                {hasActiveFilter ? (
+                  <MessageCircle className="h-8 w-8 text-[#25D366]" />
+                ) : (
+                  <Package className="h-8 w-8 text-gray-400" />
+                )}
+              </div>
+              <h3 className="mt-5 text-center text-base font-semibold text-gray-800">
+                {hasActiveFilter
+                  ? "Consultar producto por WhatsApp"
+                  : "No hay productos disponibles"}
+              </h3>
+              <p className="mt-1.5 max-w-md text-center text-sm text-gray-500">
+                {hasActiveFilter
+                  ? trimmedSearch
+                    ? `No encontramos "${trimmedSearch}" en el catálogo online, pero podés consultarnos directamente por WhatsApp y te ayudamos a conseguirlo.`
+                    : "No hay productos visibles con este filtro, pero podés consultarnos directamente por WhatsApp."
+                  : "Los productos aparecerán aquí cuando estén publicados."}
+              </p>
+              {hasActiveFilter && (
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#1ebe5d] active:scale-95"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Consultar por WhatsApp
+                  </a>
+                  <button
+                    onClick={() => {
+                      setSearch("");
+                      searchParams.delete("q");
+                      handleSelectCategory("all");
+                      setCurrentPage(1);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-100 active:scale-95 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                    Limpiar filtros
+                  </button>
+                </div>
               )}
             </div>
-            <h3 className="mt-5 text-base font-semibold text-gray-800">
-              {search || selectedCategory !== "all"
-                ? "No encontramos productos"
-                : "No hay productos disponibles"}
-            </h3>
-            <p className="mt-1.5 max-w-sm text-center text-sm text-gray-500">
-              {search || selectedCategory !== "all"
-                ? "Intenta con otros términos de búsqueda o seleccioná 'Todas' las categorías."
-                : "Los productos aparecerán aquí cuando estén publicados."}
-            </p>
-            {(search || selectedCategory !== "all") && (
-              <button
-                onClick={() => {
-                  setSearch("");
-                  searchParams.delete("q");
-                  handleSelectCategory("all");
-                  setCurrentPage(1);
-                }}
-                className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#E30613] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#c70510] active:scale-95"
-              >
-                <X className="h-4 w-4" />
-                Limpiar filtros
-              </button>
-            )}
-          </div>
-        )}
+          );
+        })()}
 
         {/* Product grid */}
         {!loading && displayProducts.length > 0 && (
