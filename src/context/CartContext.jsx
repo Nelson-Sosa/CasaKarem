@@ -8,11 +8,24 @@ const CartContext = createContext(null);
  */
 function sanitizeCartItem(product, quantity = 1) {
   if (!product || typeof product !== 'object' || !product.id) return null;
+  const basePrice = Number(product.salePrice) || 0;
+  const offerPrice = Number(product.offerPrice) || 0;
+  const hasActiveOffer =
+    basePrice > 0 && Boolean(product.isOnSale) && offerPrice > 0 && offerPrice < basePrice;
+
+  const effectivePrice = hasActiveOffer ? offerPrice : basePrice;
+  const originalPrice = hasActiveOffer
+    ? basePrice
+    : product.originalPrice != null
+    ? Number(product.originalPrice)
+    : null;
+
   return {
     id: String(product.id),
     name: product.name || "",
-    salePrice: Number(product.salePrice) || 0,
-    originalPrice: product.originalPrice != null ? Number(product.originalPrice) : null,
+    salePrice: effectivePrice,
+    originalPrice,
+    isOnSale: hasActiveOffer || Boolean(product.isOnSale && originalPrice && originalPrice > effectivePrice),
     priceCurrency: product.priceCurrency || "USD",
     images: Array.isArray(product.images) ? product.images : [],
     categoryId: product.categoryId || "",
@@ -75,8 +88,9 @@ export function CartProvider({ children }) {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((item) => item.id === product.id);
       if (existingItem) {
+        const refreshed = sanitizeCartItem(product, existingItem.quantity + addQty);
         return prevItems.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + addQty } : item
+          item.id === product.id ? (refreshed || { ...item, quantity: item.quantity + addQty }) : item
         );
       }
       const newItem = sanitizeCartItem(product, addQty);

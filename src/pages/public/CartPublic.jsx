@@ -256,9 +256,20 @@ export default function CartPublic() {
                       </p>
                     </div>
                     {unitPrice > 0 ? (
-                      <p className="shrink-0 text-sm font-bold text-gray-900 sm:text-base">
-                        {formatProductPrice(unitPrice, item.priceCurrency)}
-                      </p>
+                      <div className="shrink-0 text-right">
+                        {item.originalPrice > unitPrice && (
+                          <p className="text-xs text-gray-400 line-through">
+                            {formatProductPrice(item.originalPrice, item.priceCurrency)}
+                          </p>
+                        )}
+                        <p
+                          className={`text-sm font-bold sm:text-base ${
+                            item.originalPrice > unitPrice ? "text-[#E30613]" : "text-gray-900"
+                          }`}
+                        >
+                          {formatProductPrice(unitPrice, item.priceCurrency)}
+                        </p>
+                      </div>
                     ) : (
                       <span className="shrink-0 rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-xs font-medium text-amber-700">
                         A consultar
