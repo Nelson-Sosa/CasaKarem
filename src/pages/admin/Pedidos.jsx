@@ -29,6 +29,7 @@ import { calculateDiscount } from "../../utils/calculateDiscount";
 import PageContainer from "../../components/layout/PageContainer";
 import EmptyState from "../../components/ui/EmptyState";
 import StatCard from "../../components/ui/StatCard";
+import ProductImage from "../../components/ui/ProductImage";
 import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../hooks/useProducts";
 import { useCurrency } from "../../context/CurrencyContext";
@@ -690,7 +691,7 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative flex w-full max-w-3xl max-h-[90vh] flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
+      <div className="relative flex w-full max-w-4xl max-h-[90vh] flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4 shrink-0">
           <h3 className="text-lg font-bold text-gray-800">Nuevo pedido</h3>
@@ -736,6 +737,7 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
                 const disponible = p.stock - (p.stockReservado ?? 0);
                 const isOut = disponible <= 0;
                 const inCart = cart.find((i) => i.productId === p.id);
+                const thumbImage = Array.isArray(p.images) && p.images.length > 0 ? p.images[0] : null;
                 return (
                   <button
                     key={p.id}
@@ -749,9 +751,19 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
                         : "border-gray-100 bg-white hover:border-primary/30"
                     }`}
                   >
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-0.5">
+                      <ProductImage
+                        image={thumbImage}
+                        type="thumb"
+                        thumbSize={48}
+                        alt={p.name}
+                        className="h-full w-full object-contain"
+                        wrapperClassName="h-full w-full"
+                      />
+                    </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-800 truncate">{p.name}</p>
-                      <p className="text-xs text-primary font-semibold">
+                      <p className="text-sm font-medium text-gray-800 leading-snug break-words">{p.name}</p>
+                      <p className="mt-0.5 text-xs text-primary font-semibold">
                         {formatProductPrice(
                           getEffectiveProductPrice(p),
                           p.priceCurrency || "USD",
@@ -785,7 +797,7 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
                     {cart.map((item) => (
                       <div key={item.productId} className="flex items-center gap-2 rounded-lg bg-gray-50 px-2.5 py-2">
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-gray-800 truncate">{item.name}</p>
+                          <p className="text-xs font-medium text-gray-800 leading-snug break-words">{item.name}</p>
                           <p className="text-xs text-gray-400">
                             {formatProductPrice(
                               item.unitPrice,
