@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   ClipboardList,
   Search,
@@ -1004,19 +1004,20 @@ export default function Pedidos() {
     return () => unsubscribe();
   }, [statusFilter, dateFrom, dateTo]);
 
+  const prevPendingRef = useRef(null);
+
   // Subscribe to summary in real-time
   useEffect(() => {
     const unsubscribe = pedidoService.subscribeToPedidosSummary({
       onUpdate: (newSummary) => {
-        setSummary(newSummary);
-        
-        // Optional: Show toast notification when new pending pedido arrives
-        if (summary && newSummary.pending > summary.pending) {
+        if (prevPendingRef.current !== null && newSummary.pending > prevPendingRef.current) {
           toast.success("Nuevo pedido recibido", {
             icon: "📦",
             duration: 4000,
           });
         }
+        prevPendingRef.current = newSummary.pending;
+        setSummary(newSummary);
       },
       onError: (err) => {
         console.error("Error en listener de resumen:", err);
@@ -1024,7 +1025,7 @@ export default function Pedidos() {
     });
 
     return () => unsubscribe();
-  }, [summary]);
+  }, []);
 
   // Reset página cuando cambian los filtros
   useEffect(() => {
