@@ -435,54 +435,86 @@ export default function ProductPublicDetail() {
             <div className="my-3.5 border-t border-gray-100" />
 
             {/* ── CTA Buttons ── */}
-            <div className="space-y-3">
+            {(() => {
+              const sourceCurrency = product.priceCurrency || "USD";
+              const basePrice = Number(product.salePrice) || 0;
+              const offerPrice = Number(product.offerPrice) || 0;
+              const hasOffer =
+                basePrice > 0 && Boolean(product.isOnSale) && offerPrice > 0 && offerPrice < basePrice;
+              const precioConIva = hasOffer ? offerPrice : basePrice;
+              const hasValidPrice = precioConIva > 0;
+              const precioSinIva = hasValidPrice
+                ? sourceCurrency === "USD"
+                  ? precioConIva / 1.10
+                  : Math.round(precioConIva / 1.10)
+                : 0;
+              const montoIva = hasValidPrice ? precioConIva - precioSinIva : 0;
 
-              {/* ══ MOBILE layout (< lg): apilado ══ */}
-              <div className="flex flex-col gap-3 lg:hidden">
-                {!isOutOfStock && (
-                  <div className="flex items-stretch gap-3">
-                    <AddToCartButton product={product} variant="full" />
+              const waPriceWithIva = hasValidPrice
+                ? formatProductPrice(precioConIva, sourceCurrency)
+                : null;
+              const waPriceWithoutIva = hasValidPrice
+                ? formatProductPrice(precioSinIva, sourceCurrency)
+                : null;
+              const waIvaAmount = hasValidPrice
+                ? formatProductPrice(montoIva, sourceCurrency)
+                : null;
+
+              return (
+                <div className="space-y-3">
+                  {/* ══ MOBILE layout (< lg): apilado ══ */}
+                  <div className="flex flex-col gap-3 lg:hidden">
+                    {!isOutOfStock && (
+                      <div className="flex items-stretch gap-3">
+                        <AddToCartButton product={product} variant="full" />
+                        <FavoriteButton
+                          product={product}
+                          size="desktop"
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-white transition-colors hover:border-primary hover:bg-primary-light"
+                        />
+                      </div>
+                    )}
+                    {isOutOfStock && (
+                      <FavoriteButton
+                        product={product}
+                        size="desktop"
+                        className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-border bg-white transition-colors hover:border-primary hover:bg-primary-light"
+                      />
+                    )}
+                    <WhatsAppButton
+                      productName={product.name}
+                      productPrice={waPriceWithIva}
+                      priceWithoutIva={waPriceWithoutIva}
+                      ivaAmount={waIvaAmount}
+                      priceWithIva={waPriceWithIva}
+                      variant="inline"
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* ══ DESKTOP layout (>= lg): una sola fila equilibrada ══ */}
+                  <div className="hidden lg:flex items-stretch gap-3">
+                    {!isOutOfStock && (
+                      <AddToCartButton product={product} variant="full" />
+                    )}
+                    <WhatsAppButton
+                      productName={product.name}
+                      productPrice={waPriceWithIva}
+                      priceWithoutIva={waPriceWithoutIva}
+                      ivaAmount={waIvaAmount}
+                      priceWithIva={waPriceWithIva}
+                      variant="inline"
+                      className="flex-1"
+                    />
                     <FavoriteButton
                       product={product}
                       size="desktop"
                       className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-white transition-colors hover:border-primary hover:bg-primary-light"
                     />
                   </div>
-                )}
-                {isOutOfStock && (
-                  <FavoriteButton
-                    product={product}
-                    size="desktop"
-                    className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-border bg-white transition-colors hover:border-primary hover:bg-primary-light"
-                  />
-                )}
-                <WhatsAppButton
-                  productName={product.name}
-                  productPrice={Number(product.salePrice) > 0 ? formatProductPrice(product.salePrice, product.priceCurrency || "USD") : null}
-                  variant="inline"
-                  className="w-full"
-                />
-              </div>
-
-              {/* ══ DESKTOP layout (>= lg): una sola fila equilibrada ══ */}
-              <div className="hidden lg:flex items-stretch gap-3">
-                {!isOutOfStock && (
-                  <AddToCartButton product={product} variant="full" />
-                )}
-                <WhatsAppButton
-                  productName={product.name}
-                  productPrice={Number(product.salePrice) > 0 ? formatProductPrice(product.salePrice, product.priceCurrency || "USD") : null}
-                  variant="inline"
-                  className="flex-1"
-                />
-                <FavoriteButton
-                  product={product}
-                  size="desktop"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-white transition-colors hover:border-primary hover:bg-primary-light"
-                />
-              </div>
-
-            </div>
+                </div>
+              );
+            })()}
 
           </div>
         </div>

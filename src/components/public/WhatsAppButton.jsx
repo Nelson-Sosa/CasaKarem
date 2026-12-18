@@ -2,15 +2,59 @@ import { useState, useEffect } from "react";
 import { MessageCircle, Loader2 } from "lucide-react";
 import { getWhatsappNumber } from "../../services/settingsService";
 
-function buildWhatsAppUrl(phone, productName, productPrice) {
+function buildWhatsAppUrl(
+  phone,
+  productName,
+  productPrice,
+  { priceWithoutIva = null, ivaAmount = null, priceWithIva = null } = {}
+) {
   const cleanPhone = phone.replace(/\D/g, "");
-  const text = productPrice
-    ? `Hola Casa Karem 👋%0AEstoy interesado en este producto:%0A%0A🛍 Producto: ${encodeURIComponent(productName)}%0A💲 Precio: ${encodeURIComponent(productPrice)}%0A%0A¿Sigue disponible?`
-    : `Hola Casa Karem 👋%0AEstoy interesado en consultar el precio de este producto:%0A%0A🛍 Producto: ${encodeURIComponent(productName)}%0A%0A¿Me podrían indicar precio y disponibilidad?`;
-  return `https://wa.me/${cleanPhone}?text=${text}`;
+  const name = productName || "este producto";
+
+  let message;
+  if (priceWithoutIva && priceWithIva) {
+    const lines = [
+      "Hola Casa Karem, estoy interesado en este producto:",
+      "",
+      `*Producto:* ${name}`,
+      `*Total sin IVA (ref. extranjeros):* ${priceWithoutIva}`,
+      ...(ivaAmount ? [`IVA (10%): ${ivaAmount}`] : []),
+      `*Total con IVA (Residentes Paraguay):* ${priceWithIva}`,
+      "",
+      "¿Sigue disponible?",
+    ];
+    message = lines.join("\n");
+  } else if (productPrice) {
+    message = [
+      "Hola Casa Karem, estoy interesado en este producto:",
+      "",
+      `*Producto:* ${name}`,
+      `*Precio:* ${productPrice}`,
+      "",
+      "¿Sigue disponible?",
+    ].join("\n");
+  } else {
+    message = [
+      "Hola Casa Karem, estoy interesado en consultar el precio de este producto:",
+      "",
+      `*Producto:* ${name}`,
+      "",
+      "¿Me podrían indicar precio y disponibilidad?",
+    ].join("\n");
+  }
+
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }
 
-export default function WhatsAppButton({ productName, productPrice, variant = "floating", className = "" }) {
+export default function WhatsAppButton({
+  productName,
+  productPrice,
+  priceWithoutIva = null,
+  ivaAmount = null,
+  priceWithIva = null,
+  variant = "floating",
+  className = "",
+}) {
   const [phone, setPhone] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -35,7 +79,11 @@ export default function WhatsAppButton({ productName, productPrice, variant = "f
     return null;
   }
 
-  const url = buildWhatsAppUrl(phone, productName, productPrice);
+  const url = buildWhatsAppUrl(phone, productName, productPrice, {
+    priceWithoutIva,
+    ivaAmount,
+    priceWithIva,
+  });
 
   if (variant === "floating") {
     return (
