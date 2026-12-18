@@ -8,6 +8,7 @@ import {
   where,
   addDoc,
   updateDoc,
+  deleteDoc,
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../firebase/firebaseConfig";
@@ -81,6 +82,11 @@ export async function updateClient(id, data, userId) {
     updatedAt: serverTimestamp(),
   });
 
+  return { id };
+}
+
+export async function deleteClient(id) {
+  await deleteDoc(doc(db, CLIENTS_COLLECTION, id));
   return { id };
 }
 

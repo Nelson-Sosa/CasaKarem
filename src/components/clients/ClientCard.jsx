@@ -1,4 +1,4 @@
-import { Eye, Pencil, ShoppingBag } from "lucide-react";
+import { Eye, Pencil, Trash2, ShoppingBag } from "lucide-react";
 
 function formatDate(ts) {
   if (!ts) return "—";
@@ -15,7 +15,7 @@ function formatCurrency(value) {
   return `${Math.round(Number(value)).toLocaleString("es-PY")} Gs.`;
 }
 
-export default function ClientCard({ client, onView, onEdit }) {
+export default function ClientCard({ client, onView, onEdit, onDelete }) {
   return (
     <div className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-border sm:p-4">
       <div className="flex items-start justify-between">
@@ -43,6 +43,15 @@ export default function ClientCard({ client, onView, onEdit }) {
           >
             <Pencil className="h-4 w-4" />
           </button>
+          {onDelete && (
+            <button
+              onClick={() => onDelete(client)}
+              className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+              title="Eliminar"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { useAuth } from "../../context/AuthContext";
@@ -41,6 +41,8 @@ export default function Clients() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   async function loadClients() {
     setLoading(true);
@@ -117,6 +119,21 @@ export default function Clients() {
     }
   }
 
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await clientService.deleteClient(deleteTarget.id);
+      toast.success("Cliente eliminado correctamente");
+      setDeleteTarget(null);
+      loadClients();
+    } catch {
+      toast.error("Ocurrió un error al eliminar el cliente");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   function handleViewDetail(id) {
     window.location.href = `/admin/clientes/${id}`;
   }
@@ -190,6 +207,7 @@ export default function Clients() {
                         client={client}
                         onView={handleViewDetail}
                         onEdit={openEditModal}
+                        onDelete={setDeleteTarget}
                       />
                     ))}
                   </div>
@@ -200,6 +218,7 @@ export default function Clients() {
                   <ClientTable
                     clients={paginated}
                     onEdit={openEditModal}
+                    onDelete={setDeleteTarget}
                   />
                 </div>
 
@@ -238,6 +257,42 @@ export default function Clients() {
           loading={modalLoading}
         />
       </ClientModal>
+
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs"
+          onClick={() => !deleting && setDeleteTarget(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-bold text-gray-900">Eliminar cliente</h3>
+            <p className="mt-2 text-sm text-gray-600">
+              ¿Seguro que querés eliminar a <strong>{deleteTarget.name}</strong>? Esta acción no se puede deshacer.
+            </p>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-lg border border-gray-200 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+              >
+                {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </PageContainer>
   );
 }

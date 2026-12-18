@@ -1,4 +1,4 @@
-import { Eye, Pencil } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 function formatDate(ts) {
@@ -16,7 +16,7 @@ function formatCurrency(value) {
   return `${Math.round(Number(value)).toLocaleString("es-PY")} Gs.`;
 }
 
-export default function ClientTable({ clients, onEdit }) {
+export default function ClientTable({ clients, onEdit, onDelete }) {
   const navigate = useNavigate();
 
   return (
@@ -76,6 +76,15 @@ export default function ClientTable({ clients, onEdit }) {
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
+                    {onDelete && (
+                      <button
+                        onClick={() => onDelete(client)}
+                        className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                        title="Eliminar"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
