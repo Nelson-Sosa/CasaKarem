@@ -980,7 +980,7 @@ export default function Pedidos() {
       statusFilter,
       dateFrom: dateFrom ? new Date(dateFrom) : null,
       dateTo: dateTo ? new Date(dateTo + "T23:59:59.999") : null,
-      pageSize: 200, // Aumentado para soportar más pedidos
+      pageSize: 50,
       onUpdate: (newPedidos) => {
         setPedidos(newPedidos);
         setTotalCount(newPedidos.length);

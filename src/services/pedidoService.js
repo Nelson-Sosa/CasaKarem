@@ -14,6 +14,7 @@ import {
   Timestamp,
   deleteDoc,
   onSnapshot,
+  getCountFromServer,
 } from "firebase/firestore";
 import { db } from "../firebase/firebaseConfig";
 import {
@@ -618,7 +619,7 @@ export function subscribeToPedidosSummary({ onUpdate, onError }) {
     where("status", "in", [PEDIDO_STATUS.PENDING, PEDIDO_STATUS.IN_PROGRESS])
   );
 
-  // Listen to delivered pedidos
+  // Count delivered pedidos on server without downloading all historical documents
   const deliveredQ = query(
     collection(db, PEDIDOS_COLLECTION),
     where("status", "==", PEDIDO_STATUS.DELIVERED)
@@ -627,7 +628,23 @@ export function subscribeToPedidosSummary({ onUpdate, onError }) {
   let activeCount = { pending: 0, inProgress: 0 };
   let deliveredCount = 0;
 
-  // Subscribe to active pedidos
+  getCountFromServer(deliveredQ)
+    .then((snap) => {
+      deliveredCount = snap.data().count || 0;
+      if (onUpdate) {
+        onUpdate({
+          pending: activeCount.pending,
+          inProgress: activeCount.inProgress,
+          delivered: deliveredCount,
+          total: activeCount.pending + activeCount.inProgress,
+        });
+      }
+    })
+    .catch((error) => {
+      console.error("[subscribeToPedidosSummary] Delivered count error:", error);
+    });
+
+  // Subscribe only to active pedidos (pending + in_progress)
   const unsubscribeActive = onSnapshot(
     activeQ,
     (snapshot) => {
@@ -637,7 +654,6 @@ export function subscribeToPedidosSummary({ onUpdate, onError }) {
         inProgress: active.filter((p) => p.status === PEDIDO_STATUS.IN_PROGRESS).length,
       };
 
-      // Send updated summary
       if (onUpdate) {
         onUpdate({
           pending: activeCount.pending,
@@ -653,32 +669,8 @@ export function subscribeToPedidosSummary({ onUpdate, onError }) {
     }
   );
 
-  // Subscribe to delivered pedidos
-  const unsubscribeDelivered = onSnapshot(
-    deliveredQ,
-    (snapshot) => {
-      deliveredCount = snapshot.docs.length;
-
-      // Send updated summary
-      if (onUpdate) {
-        onUpdate({
-          pending: activeCount.pending,
-          inProgress: activeCount.inProgress,
-          delivered: deliveredCount,
-          total: activeCount.pending + activeCount.inProgress,
-        });
-      }
-    },
-    (error) => {
-      console.error("[subscribeToPedidosSummary] Delivered error:", error);
-      if (onError) onError(error);
-    }
-  );
-
-  // Return combined unsubscribe function
   return () => {
     unsubscribeActive();
-    unsubscribeDelivered();
   };
 }
 
