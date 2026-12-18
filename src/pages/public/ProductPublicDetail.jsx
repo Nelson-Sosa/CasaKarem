@@ -305,15 +305,38 @@ export default function ProductPublicDetail() {
             {/* Price + Desglose IVA (Régimen de Turismo) */}
             {Number(product.salePrice) > 0 && (() => {
               const sourceCurrency = product.priceCurrency || "USD";
-              const precioConIva = Number(product.salePrice);
+              const basePrice = Number(product.salePrice) || 0;
+              const offerPrice = Number(product.offerPrice) || 0;
+              const hasOffer =
+                basePrice > 0 && Boolean(product.isOnSale) && offerPrice > 0 && offerPrice < basePrice;
+              const discountPercentage = hasOffer
+                ? Math.round(((basePrice - offerPrice) / basePrice) * 100)
+                : 0;
+              const precioConIva = hasOffer ? offerPrice : basePrice;
               const precioSinIva = sourceCurrency === "USD" ? precioConIva / 1.10 : Math.round(precioConIva / 1.10);
               const montoIva = precioConIva - precioSinIva;
 
               return (
                 <>
-                  <p className="mt-1.5 text-xl font-bold text-gray-900 sm:text-2xl tracking-tight">
-                    {formatProductPrice(precioConIva, sourceCurrency)}
-                  </p>
+                  {hasOffer ? (
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
+                      <p className="text-xl font-bold text-[#E30613] sm:text-2xl tracking-tight">
+                        {formatProductPrice(precioConIva, sourceCurrency)}
+                      </p>
+                      <span className="text-sm font-medium text-gray-400 line-through">
+                        {formatProductPrice(basePrice, sourceCurrency)}
+                      </span>
+                      {discountPercentage > 0 && (
+                        <span className="rounded-md bg-[#E30613] px-2 py-0.5 text-xs font-bold text-white shadow-xs">
+                          -{discountPercentage}%
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-1.5 text-xl font-bold text-gray-900 sm:text-2xl tracking-tight">
+                      {formatProductPrice(precioConIva, sourceCurrency)}
+                    </p>
+                  )}
 
                   <div className="mt-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
                     <div className="space-y-1">
@@ -360,18 +383,27 @@ export default function ProductPublicDetail() {
             </div>
 
             {/* Bloque de financiación 12 cuotas sin intereses (siempre en PYG) */}
-            <div className="mt-3 rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5">
-              <p className="text-xs sm:text-sm font-semibold text-gray-800 leading-snug">
-                Hasta 12 cuotas sin intereses
-                {Number(product.salePrice) > 0 && (
-                  <>
-                    {" de "}
-                    <span className="font-bold text-[#153E7E]">
-                      Gs. {Math.round(toPYG(product.salePrice, product.priceCurrency || "USD") / 12).toLocaleString("es-PY")}
-                    </span>
-                  </>
-                )}
-              </p>
+            {(() => {
+              const basePrice = Number(product.salePrice) || 0;
+              const offerPrice = Number(product.offerPrice) || 0;
+              const effectivePrice =
+                basePrice > 0 && Boolean(product.isOnSale) && offerPrice > 0 && offerPrice < basePrice
+                  ? offerPrice
+                  : basePrice;
+
+              return (
+                <div className="mt-3 rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5">
+                  <p className="text-xs sm:text-sm font-semibold text-gray-800 leading-snug">
+                    Hasta 12 cuotas sin intereses
+                    {effectivePrice > 0 && (
+                      <>
+                        {" de "}
+                        <span className="font-bold text-[#153E7E]">
+                          Gs. {Math.round(toPYG(effectivePrice, product.priceCurrency || "USD") / 12).toLocaleString("es-PY")}
+                        </span>
+                      </>
+                    )}
+                  </p>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
                 <ContimarketBadge />
@@ -389,7 +421,9 @@ export default function ProductPublicDetail() {
                   Ver condiciones
                 </button>
               </div>
-            </div>
+                </div>
+              );
+            })()}
 
             <div className="my-3.5 border-t border-gray-100" />
 

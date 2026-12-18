@@ -33,6 +33,24 @@ export default function CartPublic() {
     0
   );
 
+  const totalDiscountPYG = cartItems.reduce((sum, item) => {
+    const unitPrice = Number(item.salePrice) || 0;
+    const originalUnitPrice = Number(item.originalPrice) || 0;
+    if (unitPrice > 0 && originalUnitPrice > unitPrice) {
+      return sum + toPYG(originalUnitPrice - unitPrice, item.priceCurrency) * item.quantity;
+    }
+    return sum;
+  }, 0);
+
+  const totalDiscountUSD = cartItems.reduce((sum, item) => {
+    const unitPrice = Number(item.salePrice) || 0;
+    const originalUnitPrice = Number(item.originalPrice) || 0;
+    if (unitPrice > 0 && originalUnitPrice > unitPrice) {
+      return sum + toUSD(originalUnitPrice - unitPrice, item.priceCurrency) * item.quantity;
+    }
+    return sum;
+  }, 0);
+
   const subtotalSinIvaPYG = cartTotalPYG > 0 ? Math.round(cartTotalPYG / 1.10) : 0;
   const montoIvaPYG = cartTotalPYG > 0 ? cartTotalPYG - subtotalSinIvaPYG : 0;
 
@@ -361,7 +379,15 @@ export default function CartPublic() {
               </div>
               <div className="flex items-center justify-between">
                 <span>Descuento</span>
-                <span className="font-semibold text-gray-900">{formatPrice(0)}</span>
+                <span
+                  className={`font-semibold ${
+                    totalDiscountPYG > 0 ? "text-emerald-600" : "text-gray-900"
+                  }`}
+                >
+                  {totalDiscountPYG > 0
+                    ? `- ${formatSummaryAmount(totalDiscountPYG, totalDiscountUSD)}`
+                    : formatSummaryAmount(0, 0)}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Envío</span>
