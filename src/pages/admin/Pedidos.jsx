@@ -254,15 +254,28 @@ function PedidoDetailModal({ pedido, onClose, onDelete, deleting, onUpdate, form
           <div>
             <p className="mb-2 text-sm font-semibold text-gray-700">Productos</p>
             <div className="divide-y divide-gray-100 rounded-lg border border-border">
-              {(pedido.items || []).map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between px-3 py-2.5 text-sm">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-gray-800">{item.name}</p>
-                    <p className="text-xs text-gray-500">{item.quantity} x {formatCurrency(item.unitPrice)}</p>
+              {(pedido.items || []).map((item, idx) => {
+                const orderCur = pedido.currency || "PYG";
+                const itemSourceCur = item.currency || (orderCur === "PYG" ? "PYG" : "USD");
+                return (
+                  <div key={idx} className="flex items-center justify-between px-3 py-2.5 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-gray-800">{item.name}</p>
+                      <p className="text-xs text-gray-500">
+                        {item.quantity} x{" "}
+                        {orderCur === "PYG" && itemSourceCur === "PYG"
+                          ? formatCurrency(item.unitPrice)
+                          : formatProductPrice(item.unitPrice, itemSourceCur, orderCur)}
+                      </p>
+                    </div>
+                    <p className="ml-3 shrink-0 font-medium text-gray-800">
+                      {orderCur === "PYG" && itemSourceCur === "PYG"
+                        ? formatCurrency(item.subtotal)
+                        : formatProductPrice(item.subtotal, itemSourceCur, orderCur)}
+                    </p>
                   </div>
-                  <p className="ml-3 shrink-0 font-medium text-gray-800">{formatCurrency(item.subtotal)}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -280,7 +293,11 @@ function PedidoDetailModal({ pedido, onClose, onDelete, deleting, onUpdate, form
             {pedido.discount > 0 && (
               <div className="flex justify-between">
                 <span className="text-gray-500">Descuento</span>
-                <span className="font-medium text-danger">-{formatCurrency(pedido.discount)}</span>
+                <span className="font-medium text-danger">
+                  -{pedido.currency && pedido.currency !== "PYG"
+                    ? formatProductPrice(pedido.discount, "USD", pedido.currency)
+                    : formatCurrency(pedido.discount)}
+                </span>
               </div>
             )}
             <div className="flex justify-between border-t pt-1.5">
@@ -448,6 +465,8 @@ function CancelConfirmDialog({ pedido, onConfirm, onClose, cancelling, formatPro
 // ─────────────────────────────────────────────────────────────
 function CreatePedidoModal({ onClose, onCreated, userId }) {
   const { products } = useProducts();
+  const { formatProductPrice, toPYG, toUSD, rates } = useCurrency();
+  const [orderCurrency, setOrderCurrency] = useState("PYG");
   const [clients, setClients] = useState([]);
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState([]);
@@ -457,6 +476,53 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [stockError, setStockError] = useState(null);
+
+  const CURRENCY_OPTIONS = [
+    { code: "PYG", label: "Guaraníes (Gs.)", symbol: "Gs." },
+    { code: "USD", label: "Dólares (US$)", symbol: "US$" },
+    { code: "ARS", label: "Pesos Arg. (ARS)", symbol: "ARS" },
+    { code: "BRL", label: "Reales (R$)", symbol: "R$" },
+  ];
+
+  const activeCurrencyMeta =
+    CURRENCY_OPTIONS.find((c) => c.code === orderCurrency) || CURRENCY_OPTIONS[0];
+
+  function getEffectiveProductPrice(product) {
+    const basePrice = Number(product.salePrice) || 0;
+    const offerPrice = Number(product.offerPrice) || 0;
+    const hasOffer =
+      basePrice > 0 && Boolean(product.isOnSale) && offerPrice > 0 && offerPrice < basePrice;
+    return hasOffer ? offerPrice : basePrice;
+  }
+
+  function formatInOrderCurrency(amountInOrderCurrency) {
+    const num = Number(amountInOrderCurrency) || 0;
+    if (orderCurrency === "PYG") {
+      return `Gs. ${Math.round(num).toLocaleString("es-PY")}`;
+    }
+    if (orderCurrency === "USD") {
+      return `US$ ${num.toLocaleString("es-PY", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+    }
+    if (orderCurrency === "BRL") {
+      return `R$ ${num.toLocaleString("es-PY", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+    }
+    return `ARS ${Math.round(num).toLocaleString("es-PY")}`;
+  }
+
+  function toOrderCurrencyAmount(amount, sourceCurrency = "USD") {
+    const usdVal = toUSD(amount, sourceCurrency);
+    if (orderCurrency === "USD") return usdVal;
+    if (orderCurrency === "PYG") return toPYG(amount, sourceCurrency);
+    const rate = Number(rates?.[orderCurrency]) || 1;
+    const converted = usdVal * rate;
+    return orderCurrency === "ARS" ? Math.round(converted) : converted;
+  }
 
   useEffect(() => {
     clientService.getClients().then(setClients).catch(() => {});
@@ -493,16 +559,19 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
         toast.error(`Sin stock disponible para "${product.name}"`);
         return prev;
       }
+      const unitPrice = getEffectiveProductPrice(product);
+      const priceCurrency = product.priceCurrency || "USD";
       return [
         ...prev,
         {
           productId: product.id,
           name: product.name,
           sku: product.sku || "",
-          unitPrice: product.salePrice,
+          unitPrice,
+          priceCurrency,
           quantity: 1,
           maxDisponible: stockDisponible,
-          subtotal: product.salePrice,
+          subtotal: unitPrice,
         },
       ];
     });
@@ -525,12 +594,15 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
     );
   }
 
-  const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const subtotal = cart.reduce(
+    (s, i) => s + toOrderCurrencyAmount(i.unitPrice, i.priceCurrency || "USD") * i.quantity,
+    0,
+  );
   const discount = useMemo(
     () => calculateDiscount(subtotal, discountType, discountValue),
     [subtotal, discountType, discountValue]
   );
-  const total = subtotal - discount;
+  const total = Math.max(0, subtotal - discount);
 
   const selectedClient = clients.find((c) => c.id === selectedClientId);
 
@@ -539,15 +611,60 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
     setSubmitting(true);
     setStockError(null);
     try {
+      const usdRate = Number(rates?.USD) || 6400;
+      const orderRate = Number(rates?.[orderCurrency]) || 1;
+      const totalInUSD =
+        orderCurrency === "USD"
+          ? total
+          : orderCurrency === "PYG"
+          ? usdRate > 0
+            ? total / usdRate
+            : 0
+          : orderRate > 0
+          ? total / orderRate
+          : 0;
+      const totalInPYG =
+        orderCurrency === "PYG" ? Math.round(total) : Math.round(totalInUSD * usdRate);
+      const subtotalInUSD = cart.reduce(
+        (s, i) => s + toUSD(i.unitPrice, i.priceCurrency || "USD") * i.quantity,
+        0,
+      );
+
+      const discountInUSD =
+        orderCurrency === "USD"
+          ? discount
+          : orderCurrency === "PYG"
+          ? usdRate > 0
+            ? discount / usdRate
+            : 0
+          : orderRate > 0
+          ? discount / orderRate
+          : 0;
+
       await pedidoService.createPedido({
-        items: cart.map(({ productId, name, sku, unitPrice, quantity, subtotal: st }) => ({
-          productId, name, sku, unitPrice, quantity, subtotal: st,
-        })),
-        subtotal,
+        items: cart.map(({ productId, name, sku, unitPrice, priceCurrency, quantity }) => {
+          const itemUnitPrice =
+            orderCurrency === "PYG"
+              ? Math.round(toPYG(unitPrice, priceCurrency || "USD"))
+              : toUSD(unitPrice, priceCurrency || "USD");
+          return {
+            productId,
+            name,
+            sku,
+            unitPrice: itemUnitPrice,
+            currency: orderCurrency === "PYG" ? "PYG" : "USD",
+            quantity,
+            subtotal: itemUnitPrice * quantity,
+          };
+        }),
+        subtotal: orderCurrency === "PYG" ? Math.round(subtotal) : Number(subtotalInUSD.toFixed(4)),
         discountType: discountType === "none" ? null : discountType,
         discountValue: discountType === "none" ? 0 : parseFloat(discountValue) || 0,
-        discount,
-        total,
+        discount: orderCurrency === "PYG" ? Math.round(discount) : Number(discountInUSD.toFixed(4)),
+        total: orderCurrency === "PYG" ? Math.round(total) : Number(totalInUSD.toFixed(4)),
+        currency: orderCurrency,
+        totalInPYG,
+        exchangeRate: orderCurrency !== "PYG" ? (Number(rates?.[orderCurrency]) || null) : null,
         paymentMethod: null,
         clientId: selectedClientId || null,
         clientName: selectedClient?.name || null,
@@ -575,11 +692,28 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
       <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
       <div className="relative flex w-full max-w-3xl max-h-[90vh] flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4 shrink-0">
           <h3 className="text-lg font-bold text-gray-800">Nuevo pedido</h3>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100">
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2.5">
+            <label htmlFor="order-currency" className="text-xs font-medium text-gray-500">
+              Moneda:
+            </label>
+            <select
+              id="order-currency"
+              value={orderCurrency}
+              onChange={(e) => setOrderCurrency(e.target.value)}
+              className="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-semibold text-gray-800 focus:border-primary focus:outline-none"
+            >
+              {CURRENCY_OPTIONS.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-1 flex-col md:flex-row overflow-y-auto md:overflow-hidden md:min-h-0">
@@ -617,7 +751,13 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-800 truncate">{p.name}</p>
-                      <p className="text-xs text-primary font-semibold">{formatCurrency(p.salePrice)}</p>
+                      <p className="text-xs text-primary font-semibold">
+                        {formatProductPrice(
+                          getEffectiveProductPrice(p),
+                          p.priceCurrency || "USD",
+                          orderCurrency
+                        )}
+                      </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className={`text-xs font-medium ${isOut ? "text-red-500" : disponible <= (p.minimumStock || 5) ? "text-amber-500" : "text-gray-500"}`}>
@@ -646,7 +786,14 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
                       <div key={item.productId} className="flex items-center gap-2 rounded-lg bg-gray-50 px-2.5 py-2">
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium text-gray-800 truncate">{item.name}</p>
-                          <p className="text-xs text-gray-400">{formatCurrency(item.unitPrice)} c/u</p>
+                          <p className="text-xs text-gray-400">
+                            {formatProductPrice(
+                              item.unitPrice,
+                              item.priceCurrency || "USD",
+                              orderCurrency
+                            )}{" "}
+                            c/u
+                          </p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <button onClick={() => updateQty(item.productId, -1)} className="h-6 w-6 rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-white">
@@ -706,13 +853,15 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
                             className="w-full rounded-lg border border-gray-200 px-3 py-2 pr-8 text-sm text-gray-800 focus:border-primary focus:outline-none"
                           />
                           <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
-                            {discountType === "percentage" ? "%" : "Gs"}
+                            {discountType === "percentage" ? "%" : activeCurrencyMeta.symbol}
                           </span>
                         </div>
                       )}
                     </div>
                     {discount > 0 && (
-                      <p className="mt-1 text-xs text-emerald-600">Descuento: -{formatCurrency(discount)}</p>
+                      <p className="mt-1 text-xs text-emerald-600">
+                        Descuento: -{formatInOrderCurrency(discount)}
+                      </p>
                     )}
                   </div>
 
@@ -750,17 +899,17 @@ function CreatePedidoModal({ onClose, onCreated, userId }) {
               <div className="rounded-lg bg-gray-50 p-3 space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-500">Subtotal</span>
-                  <span className="text-gray-800 font-medium">{formatCurrency(subtotal)}</span>
+                  <span className="text-gray-800 font-medium">{formatInOrderCurrency(subtotal)}</span>
                 </div>
                 {discount > 0 && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-500">Descuento</span>
-                    <span className="text-danger font-medium">-{formatCurrency(discount)}</span>
+                    <span className="text-danger font-medium">-{formatInOrderCurrency(discount)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between border-t border-gray-200 pt-1.5">
                   <span className="text-base font-bold text-gray-800">Total</span>
-                  <span className="text-lg font-bold text-primary">{formatCurrency(total)}</span>
+                  <span className="text-lg font-bold text-primary">{formatInOrderCurrency(total)}</span>
                 </div>
               </div>
               <button
