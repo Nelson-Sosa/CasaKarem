@@ -1127,8 +1127,7 @@ export default function Pedidos() {
         prev.map((p) => p.id === pedido.id ? { ...p, status: newStatus } : p),
       );
       toast.success(newStatus === "in_progress" ? "Pedido en preparación" : "Estado actualizado");
-      loadSummary();
-    } catch (err) {
+    } catch {
       toast.error("Error al actualizar el estado");
     }
   }
@@ -1146,7 +1145,9 @@ export default function Pedidos() {
         prev.map((p) => p.id === deliverTarget.id ? { ...p, status: "delivered", paymentMethod: null } : p),
       );
       setDeliverTarget(null);
-      loadSummary();
+      setSummary((prev) =>
+        prev ? { ...prev, delivered: (prev.delivered || 0) + 1 } : prev
+      );
     } catch (err) {
       const msg = err?.message || "";
       if (msg.includes("INSUFFICIENT_STOCK")) {
@@ -1170,7 +1171,6 @@ export default function Pedidos() {
         prev.map((p) => p.id === cancelTarget.id ? { ...p, status: "cancelled" } : p)
       );
       setCancelTarget(null);
-      loadSummary();
     } catch (err) {
       toast.error("Error al cancelar el pedido");
       console.error(err);
