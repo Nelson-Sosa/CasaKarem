@@ -81,12 +81,16 @@ export default function Catalog() {
       prevCategory.current = currentCategory;
       
       setTimeout(() => {
-        // Scrollear directamente a "Todos los productos" (saltando subcategorías)
-        const resultsSection = document.getElementById("todos-los-productos");
-        if (resultsSection) {
-          resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        const subcatSection =
+          !currentSearch && currentCategory !== "all"
+            ? document.getElementById("exploracion-subcategorias")
+            : null;
+        const targetSection =
+          subcatSection || document.getElementById("todos-los-productos");
+        if (targetSection) {
+          targetSection.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-      }, 100);
+      }, 150);
     }
   }, [searchParams]);
 

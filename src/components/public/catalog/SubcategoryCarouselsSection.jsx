@@ -37,7 +37,7 @@ function SubcategoryCarouselsSectionBase({
   };
 
   return (
-    <div className="space-y-6 mb-12">
+    <div id="exploracion-subcategorias" className="space-y-6 mb-12 scroll-mt-32 md:scroll-mt-36">
       {/* Header de la sección */}
       <div className="flex items-start gap-3 pb-4 border-b border-gray-200">
         <div className="h-9 w-1.5 shrink-0 bg-gradient-to-b from-primary to-primary/60 rounded-full mt-1" />

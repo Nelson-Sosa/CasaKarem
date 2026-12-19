@@ -36,18 +36,14 @@ function CategoryNavigationBase({ categoriesGrouped = [], selectedCategory, onSe
     id: cat.name,
     label: cat.name,
     action: () => {
-      // Siempre ir a la categoría padre
+      const isAlreadySelected = selectedCategory === cat.name;
       onSelectCategory(cat.name);
-      
-      // Si tiene subcategorías, hacer scroll a la primera sección después de navegar
-      if (cat.subcategories && cat.subcategories.length > 0) {
-        setTimeout(() => {
-          const firstSubcategoryId = `subcategory-${cat.subcategories[0].name.toLowerCase().replace(/\s+/g, '-')}`;
-          const firstSection = document.getElementById(firstSubcategoryId);
-          if (firstSection) {
-            firstSection.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }, 150);
+
+      if (isAlreadySelected && cat.subcategories && cat.subcategories.length > 0) {
+        const section = document.getElementById("exploracion-subcategorias");
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
     },
     subcategories: cat.subcategories || [],
